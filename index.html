@@ -41,7 +41,8 @@ button{cursor:pointer;border:0;background:none}
 h1{font-size:22px;font-weight:500;margin:0}
 .date{color:var(--sub);font-size:14px}
 .grow{flex:1}
-.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--sub);flex:none;padding:0;margin:0;-webkit-appearance:none;appearance:none;line-height:0}
+.icon svg{flex:none;display:block;margin:auto}
 .icon:hover{background:var(--hover)}
 @media(prefers-reduced-motion:no-preference){.icon.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
 .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 18px}
@@ -286,7 +287,7 @@ dialog.closing::backdrop{animation:fade .17s var(--ease-in) reverse forwards}
     <div><h1>Agenda personal</h1><div class="date" id="today"></div></div>
     <span class="grow"></span>
     <button class="icon" id="refBtn" type="button" aria-label="Actualizar agenda" title="Actualizar agenda"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.74 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4z"/></svg></button>
-    <button class="icon" id="cfgBtn" title="Horario de trabajo" title="Horario de trabajo" type="button" aria-label="Horario de trabajo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.3 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
+    <button class="icon" id="cfgBtn" title="Horario de trabajo" type="button" aria-label="Horario de trabajo"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.3 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button>
   </header>
   <div class="chips" id="filters" role="group" aria-label="Filtro"></div>
   <div class="notice" id="notice" role="status">Cargando…</div>
@@ -388,7 +389,13 @@ dialog.closing::backdrop{animation:fade .17s var(--ease-in) reverse forwards}
     <div class="f"><input id="cCf" type="time" step="900"><label for="cCf">Fin de comida</label></div>
     <div class="f w"><input id="cH" type="number" min="1" max="12" step="0.5"><label for="cH">Horas al día para pendientes</label></div>
   </div>
-  <p class="hint">Se trabaja de lunes a viernes. Las horas que no se asignan quedan libres para juntas e imprevistos.</p>
+  <label class="toggle"><input type="checkbox" id="cSab"> También trabajo los sábados</label>
+  <div class="fields fxf" id="cSabF">
+    <div class="f"><input id="cSi" type="time" step="900"><label for="cSi">Entrada sábado</label></div>
+    <div class="f"><input id="cSf" type="time" step="900"><label for="cSf">Salida sábado</label></div>
+    <div class="f w"><input id="cSh" type="number" min="0.5" max="12" step="0.5"><label for="cSh">Horas del sábado para pendientes</label></div>
+  </div>
+  <p class="hint" id="cHint"></p>
   <p class="hint"><button type="button" class="btn text" id="cConn" style="margin-left:-12px">Cambiar conexión con Google</button></p>
   <div class="acts"><button type="button" class="btn text" data-close>Cancelar</button><button type="submit" class="btn filled">Guardar</button></div>
 </form></dialog>
@@ -399,7 +406,7 @@ dialog.closing::backdrop{animation:fade .17s var(--ease-in) reverse forwards}
 <script>
 {
 const $=id=>document.getElementById(id);
-const DEF={inicio:"08:00",fin:"17:00",comidaIni:"13:00",comidaFin:"14:00",horasDia:6};
+const DEF={inicio:"08:00",fin:"17:00",comidaIni:"13:00",comidaFin:"14:00",horasDia:6,sabado:true,sabIni:"08:00",sabFin:"13:00",sabHoras:4};
 const PR={alta:0,media:1,baja:2};
 let tasks=[],cfg=Object.assign({},DEF),sample=null,assets=null,store=null,readyRes,filter="hoy",sortBy="plan",sortDir=1,P=null,dayView="hoy";
 const ready=new Promise(r=>readyRes=r);
@@ -408,7 +415,9 @@ const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse=s=>{const p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])};
 const today=()=>iso(new Date());
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
-const isWork=s=>{const g=parse(s).getDay();return g!==0&&g!==6};
+const isSat=s=>parse(s).getDay()===6;
+const satOn=()=>String(cfg.sabado).toLowerCase()!=="false";
+const isWork=s=>{const g=parse(s).getDay();return g!==0&&(g!==6||satOn())};
 const nextWork=s=>{while(!isWork(s))s=addDays(s,1);return s};
 const addWork=(s,n)=>{const st=n<0?-1:1;let l=Math.abs(n);while(l>0){s=addDays(s,st);if(isWork(s))l--}return s};
 const nice=s=>s?parse(s).toLocaleDateString("es-MX",{weekday:"short",day:"numeric",month:"short"}):"";
@@ -513,10 +522,16 @@ $("fSetup").addEventListener("submit",async e=>{
 
 async function save(id,p){try{await store.update(id,p)}catch(e){snack("No se pudo guardar el cambio")}}
 
+/* ---------- Horario de cada día (lunes a viernes, y sábado aparte) ---------- */
+function hoursFor(d){
+  if(d&&isSat(d)){const ws=mins(cfg.sabIni||DEF.sabIni),we=mins(cfg.sabFin||DEF.sabFin);
+    return {ws,we,ls:we,le:we,cap:Math.max(30,Math.min(we-ws,Math.round((+cfg.sabHoras||DEF.sabHoras)*60))),horas:+cfg.sabHoras||DEF.sabHoras,sab:true}}
+  return {ws:mins(cfg.inicio),we:mins(cfg.fin),ls:mins(cfg.comidaIni),le:mins(cfg.comidaFin),cap:Math.max(30,Math.round((+cfg.horasDia||6)*60)),horas:+cfg.horasDia||6,sab:false};
+}
+
 /* ---------- Planeador: reacomoda todo desde este momento ---------- */
 function plan(){
-  const ws=mins(cfg.inicio),we=mins(cfg.fin),ls=mins(cfg.comidaIni),le=mins(cfg.comidaFin);
-  const cap=Math.max(30,Math.round((+cfg.horasDia||6)*60));
+  const H=hoursFor;
   const tdy=today(),now=new Date(),nowM=now.getHours()*60+now.getMinutes(),nowQ=Math.ceil(nowM/30)*30;
   const effDue=t=>{const d=t.fechaLimite||addWork(t.fechaSolicitud||tdy,12);return t.prioridad==="alta"?addWork(d,-2):t.prioridad==="baja"?addWork(d,2):d};
   const open=tasks.filter(t=>t.estado!=="hecho");
@@ -529,9 +544,10 @@ function plan(){
     const pasada=f.d<tdy||(f.d===tdy&&f.e<=nowM);
     info[t.id]={blocks:[b],fin:f.d,fijo:true,pasada,vencida:false,riesgo:false,late:0};
   });
-  const fixedMin=d=>(busy[d]||[]).reduce((m,b)=>m+Math.max(0,Math.min(b.e,we)-Math.max(b.s,ws))-Math.max(0,Math.min(b.e,le)-Math.max(b.s,ls)),0);
+  const fixedMin=d=>{const {ws,we,ls,le}=H(d);return (busy[d]||[]).reduce((m,b)=>m+Math.max(0,Math.min(b.e,we)-Math.max(b.s,ws))-Math.max(0,Math.min(b.e,le)-Math.max(b.s,ls)),0)};
   const freeSegs=d=>{
-    let segs=[[ws,ls],[le,we]];
+    const {ws,we,ls,le}=H(d);
+    let segs=ls<le?[[ws,ls],[le,we]]:[[ws,we]];
     if(d===tdy)segs=segs.map(([a,b])=>[Math.max(a,nowQ),b]);
     (busy[d]||[]).forEach(b=>{segs=segs.flatMap(([a,c])=>b.e<=a||b.s>=c?[[a,c]]:[[a,Math.min(c,b.s)],[Math.max(a,b.e),c]])});
     return segs.map(([a,b])=>[Math.ceil(a/30)*30,b]).filter(([a,b])=>b-a>=30);
@@ -551,7 +567,7 @@ function plan(){
     const blocks=[];let g=0,day=first;
     if(t.desde&&t.desde>day)day=nextWork(t.desde);
     while(rem>0&&g++<400){
-      const S=getDay(day),floor=(t.desde===day&&t.desdeHora!=null&&t.desdeHora!=="")?Math.ceil((+t.desdeHora)/30)*30:0;
+      const S=getDay(day),cap=H(day).cap,floor=(t.desde===day&&t.desdeHora!=null&&t.desdeHora!=="")?Math.ceil((+t.desdeHora)/30)*30:0;
       for(let k=0;k<S.segs.length&&rem>0;k++){
         if(cap-S.used<30)break;
         const sg=S.segs[k],a=Math.max(sg[0],floor),avail=sg[1]-a;
@@ -574,7 +590,7 @@ function plan(){
   // Orden cronológico para la tabla (vencidas y juntas pasadas primero)
   const k=t=>{const i=info[t.id],b=i.blocks[0];return ((i.vencida||i.pasada)?"0":"1")+(b?b.d+pad(Math.floor(b.s/60))+pad(b.s%60):"9")};
   const chron=open.slice().sort((a,b)=>k(a)<k(b)?-1:k(a)>k(b)?1:0).map(t=>t.id);
-  return {info,days,first,order:chron,ws,we,ls,le};
+  return {info,days,first,order:chron};
 }
 
 /* ---------- Vista ---------- */
@@ -611,7 +627,7 @@ function renderDay(){
   const box=$("day"),oldDay=box.dataset.d,oldMap={};
   box.querySelectorAll(".blk[data-k]").forEach(b=>oldMap[b.dataset.k]={l:b.style.left,w:b.style.width});
   box.textContent="";
-  const D2=nextWork(addDays(P.first,1)),D=dayView==="man"?D2:P.first,bl=(P.days[D]||[]).slice().sort((a,b)=>a.s-b.s),span=P.we-P.ws||1,pos=m=>Math.max(0,Math.min(100,(m-P.ws)/span*100));
+  const D2=nextWork(addDays(P.first,1)),D=dayView==="man"?D2:P.first,bl=(P.days[D]||[]).slice().sort((a,b)=>a.s-b.s),DH=hoursFor(D),span=DH.we-DH.ws||1,pos=m=>Math.max(0,Math.min(100,(m-DH.ws)/span*100));
   const total=bl.reduce((m,b)=>m+b.e-b.s,0);
   const cap1=s=>s.charAt(0).toUpperCase()+s.slice(1);
   const long=d=>cap1(parse(d).toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"}));
@@ -621,18 +637,18 @@ function renderDay(){
   let sub;
   if(!bl.length)sub="Sin bloques programados para este día.";
   else if(dayView==="man")sub=[hrs(total)+" planeadas",nTasks+(nTasks===1?" tarea":" tareas"),nFx?nFx+(nFx===1?" junta o cita fija":" juntas o citas fijas"):"",nAlert?nAlert+" con fecha encima":"","empiezas a las "+hm(bl[0].s)].filter(Boolean).join(" · ");
-  else sub=hrs(total)+" planeadas de "+(+cfg.horasDia)+" h disponibles para pendientes";
+  else sub=hrs(total)+" planeadas de "+DH.horas+" h disponibles para pendientes";
   const seg=el("div",{cls:"seg",role:"group","aria-label":"Día a mostrar"},[["hoy",lab1],["man",lab2]].map(([k,n])=>el("button",{type:"button","aria-pressed":String(dayView===k),onclick:()=>{dayView=k;render()}},[n])));
   box.append(el("div",{cls:"dayhead"},[el("div",null,[el("h2",{text:dayView==="man"?lab2+" · "+long(D).replace(/^[^,]+,?\s*/,""):(D===today()?"Mi día":"Mi día · "+long(D))}),el("div",{cls:"sub",text:sub})]),seg]));
   const ticks=el("div",{cls:"ticks"});
   const step=window.innerWidth<600?2:1;
-  for(let h=Math.ceil(P.ws/60);h*60<=P.we;h+=step)ticks.append(el("span",{style:"left:"+pos(h*60)+"%",text:h+":00"}));
-  const track=el("div",{cls:"track"},[el("div",{cls:"lunch",style:"left:"+pos(P.ls)+"%;width:"+(pos(P.le)-pos(P.ls))+"%",title:"Comida"})]);
+  for(let h=Math.ceil(DH.ws/60);h*60<=DH.we;h+=step)ticks.append(el("span",{style:"left:"+pos(h*60)+"%",text:h+":00"}));
+  const track=el("div",{cls:"track"},[DH.ls<DH.le?el("div",{cls:"lunch",style:"left:"+pos(DH.ls)+"%;width:"+(pos(DH.le)-pos(DH.ls))+"%",title:"Comida"}):null]);
   const seen={};
   bl.forEach(b=>track.append(el("button",{type:"button","data-k":b.t.id+"|"+(seen[b.t.id]=(seen[b.t.id]||0)+1),cls:"blk"+(b.fijo?" fx":""),style:"left:"+pos(b.s)+"%;width:"+(pos(b.e)-pos(b.s))+"%",title:hm(b.s)+"–"+hm(b.e)+"  "+b.t.titulo+(b.fijo?" (horario fijo)":" (clic para fijar horario)"),onclick:()=>openFix(b.t.id)},[el("b",{text:b.t.titulo}),el("span",{text:hm(b.s)+"–"+hm(b.e)})])));
   const tl=el("div",{cls:"tl"},[ticks,track]);
   const n=new Date(),nm=n.getHours()*60+n.getMinutes();
-  if(D===today()&&nm>=P.ws&&nm<=P.we)tl.append(el("div",{cls:"now",style:"left:"+pos(nm)+"%","aria-label":"Ahora"}));
+  if(D===today()&&nm>=DH.ws&&nm<=DH.we)tl.append(el("div",{cls:"now",style:"left:"+pos(nm)+"%","aria-label":"Ahora"}));
   box.append(tl);
   box.dataset.d=D;
   const changed=!!oldDay&&oldDay!==D,dir=changed?(D>oldDay?1:-1):0;
@@ -874,7 +890,7 @@ function openFix(id){
   const t=find(id);if(!t)return;fixFor=id;const i=P.info[id]||{blocks:[]};
   let d,s,e;
   if(t.fijo&&t.fijo.d){d=t.fijo.d;s=t.fijo.s;e=t.fijo.e}
-  else{const b0=i.blocks[0];d=b0?b0.d:P.first;s=b0?b0.s:mins(cfg.inicio);e=Math.min(24*60-5,s+Math.round(hoursOf(t)*60))}
+  else{const b0=i.blocks[0];d=b0?b0.d:P.first;s=b0?b0.s:hoursFor(d).ws;e=Math.min(24*60-5,s+Math.round(hoursOf(t)*60))}
   $("fxName").textContent=t.titulo;$("xD").value=d;$("xS").value=hhmm(s);$("xE").value=hhmm(e);$("xUn").hidden=!(t.fijo&&t.fijo.d);
   $("dlgFix").showModal();
 }
@@ -943,11 +959,17 @@ $("pDel").addEventListener("click",async()=>{
 
 
 // Horario
-$("cfgBtn").addEventListener("click",()=>{$("cIni").value=cfg.inicio;$("cFin").value=cfg.fin;$("cCi").value=cfg.comidaIni;$("cCf").value=cfg.comidaFin;$("cH").value=cfg.horasDia;$("dlgCfg").showModal()});
+const cfgHint=()=>{$("cHint").textContent=($("cSab").checked?"Se trabaja de lunes a sábado; el sábado no tiene hora de comida.":"Se trabaja de lunes a viernes.")+" Las horas que no se asignan quedan libres para juntas e imprevistos."};
+$("cSab").addEventListener("change",()=>{$("cSabF").classList.toggle("on",$("cSab").checked);cfgHint()});
+$("cfgBtn").addEventListener("click",()=>{$("cIni").value=cfg.inicio;$("cFin").value=cfg.fin;$("cCi").value=cfg.comidaIni;$("cCf").value=cfg.comidaFin;$("cH").value=cfg.horasDia;
+  $("cSab").checked=satOn();$("cSabF").classList.toggle("on",satOn());$("cSi").value=cfg.sabIni||DEF.sabIni;$("cSf").value=cfg.sabFin||DEF.sabFin;$("cSh").value=+cfg.sabHoras||DEF.sabHoras;cfgHint();
+  $("dlgCfg").showModal()});
 $("fCfg").addEventListener("submit",async e=>{
   e.preventDefault();
-  const c={inicio:$("cIni").value||DEF.inicio,fin:$("cFin").value||DEF.fin,comidaIni:$("cCi").value||DEF.comidaIni,comidaFin:$("cCf").value||DEF.comidaFin,horasDia:Math.max(1,Math.min(12,+$("cH").value||DEF.horasDia))};
+  const c={inicio:$("cIni").value||DEF.inicio,fin:$("cFin").value||DEF.fin,comidaIni:$("cCi").value||DEF.comidaIni,comidaFin:$("cCf").value||DEF.comidaFin,horasDia:Math.max(1,Math.min(12,+$("cH").value||DEF.horasDia)),
+    sabado:$("cSab").checked,sabIni:$("cSi").value||DEF.sabIni,sabFin:$("cSf").value||DEF.sabFin,sabHoras:Math.max(.5,Math.min(12,+$("cSh").value||DEF.sabHoras))};
   if(mins(c.fin)<=mins(c.inicio)||mins(c.comidaFin)<mins(c.comidaIni)){snack("Revisa las horas: la salida debe ser después de la entrada");return}
+  if(c.sabado&&mins(c.sabFin)<=mins(c.sabIni)){snack("Revisa el sábado: la salida debe ser después de la entrada");return}
   cfg=c;$("dlgCfg").close();render();try{await store.saveCfg(c);snack("Horario guardado")}catch(err){snack("No se pudo guardar el horario")}
 });
 
