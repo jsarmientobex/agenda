@@ -305,6 +305,7 @@ dialog.closing::backdrop{animation:fade .17s var(--ease-in) reverse forwards}
 .kpi b{font-size:30px;line-height:1.15;font-weight:500;font-variant-numeric:tabular-nums}
 .kpi b small{font-size:16px;color:var(--sub);font-weight:400}
 .kpi span{color:var(--sub);font-size:13px}
+.pkpis.one{grid-template-columns:minmax(220px,320px)}
 .kpi .pb{width:100%;height:6px;border-radius:3px;margin-top:8px}
 .kpi .pb i{border-radius:3px}
 .psum{background:var(--surface);border-radius:24px;padding:8px 0;margin-bottom:20px}
@@ -397,7 +398,7 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
 .plink{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub);padding:0 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
 .plink svg{width:14px;height:14px;flex:none;color:var(--icon)}
 @media(max-width:700px){
-  .pkpis{grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}.kpi{padding:12px 14px;border-radius:18px}.kpi b{font-size:24px}
+  .pkpis{grid-template-columns:1fr;gap:10px;margin-bottom:14px}.kpi{padding:12px 14px;border-radius:18px}.kpi b{font-size:24px}
   .psr{grid-template-columns:1fr 1.2fr 56px;gap:10px;padding:10px 14px;font-size:13px}.psr .hm{display:none}
   .pcard,.psum{border-radius:20px;margin-bottom:14px}.phd{padding:14px 8px 8px 14px}.phd{flex-wrap:nowrap;gap:10px}.phd .ttl{min-width:0}.phd .icon{width:38px;height:38px}.phd h2{font-size:17px}.plinks{padding:0 14px 12px}
   .gin{--lw:210px;min-width:760px}.gl{padding:8px 8px 8px 14px}.gtt{font-size:13px}
@@ -447,10 +448,9 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
   <div class="tblcard"><div class="scroll" id="tbl"></div></div>
   <section id="proj" hidden aria-label="Proyectos">
     <div class="printonly phead"><img src="logo-bex.png" alt="BEX" onerror="this.remove()"><div><b>Reporte de avance de proyectos</b><span id="phDate"></span></div></div>
-    <div class="ptools"><div class="chips" id="pChips" role="group" aria-label="Proyecto"></div></div>
-    <div class="ptools"><div class="chips" id="pFil" role="group" aria-label="Estatus"></div><span class="grow"></span>
-      <div class="seg" id="pRange" role="group" aria-label="Periodo a mostrar"></div>
+    <div class="ptools"><div class="chips" id="pChips" role="group" aria-label="Proyecto"></div><span class="grow"></span>
       <button type="button" class="btn tonal" id="pPdf"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5zm7-3 5-5-1.4-1.4-2.6 2.6V4h-2v9.2l-2.6-2.6L7 12z"/></svg>Exportar PDF</button></div>
+    <div id="pFil" hidden></div>
     <div class="notice" id="pNotice" role="status"></div>
     <div id="pBody"></div>
   </section>
@@ -578,6 +578,7 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
     <div class="f w"><textarea id="aN" maxlength="1500" rows="3"></textarea><label for="aN">Comentarios / estatus</label></div>
   </div>
   <datalist id="aSecs"></datalist><datalist id="aResp"></datalist>
+  <label class="toggle" id="aAgW"><input type="checkbox" id="aAg" checked> Ponerla también en mi agenda como tarea</label>
   <label class="toggle"><input type="checkbox" id="aAuto"> Calcular el avance con las tareas ligadas de la agenda</label>
   <p class="autoinfo" id="aAutoInfo"></p>
   <div class="esec"><div class="eh">Enlaces: carpetas, Excel, fotos, comparativos</div><div id="aLinks"></div></div>
@@ -1194,7 +1195,7 @@ $("snackB").addEventListener("click",()=>{if(undoFn)undoFn();$("snack").classLis
    Se guardan en la hoja «Proyectos» del mismo motor (Proyectos.gs).
    ===================================================================== */
 const PK="agenda-proyectos-local",PKC="agenda-proyectos-cache",MK="agenda-modo";
-let items=[],pmode=null,mode="agenda",projSel="todos",projFil="todas",projRange="todo",pAnim=false,draft=null,catDraft=null;
+let items=[],pmode=null,mode="agenda",projSel="todos",projFil="todas",pAnim=false,draft=null,catDraft=null;
 const readLS=k=>{try{return JSON.parse(localStorage.getItem(k)||"[]")||[]}catch(e){return []}};
 const writeLS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const cats=()=>items.filter(x=>x.tipo==="cat").sort((a,b)=>(a.orden||0)-(b.orden||0));
@@ -1266,6 +1267,14 @@ const guessName=u=>({folder:"Carpeta",sheet:"Excel",doc:"Documento",photo:"Fotos
 const linkA=l=>{const u=safeUrl(l.url);return u?el("a",{cls:"lk",href:u,target:"_blank",rel:"noopener noreferrer",title:(l.nombre?l.nombre+" · ":"")+u},[kindIcon(u),el("span",{text:l.nombre||guessName(u)})]):null};
 
 /* ---------- Cambiar de pestaña (iconos negros ↔ azul BEX) ---------- */
+let fromHist=false;
+const navHash=()=>mode==="proy"?"#proyectos"+(projSel!=="todos"?"/"+projSel:""):"#agenda";
+function pushNav(){try{if(location.hash!==navHash())history.pushState({m:mode,p:projSel},"",navHash())}catch(e){}}
+function goProj(id){projSel=id;pAnim=true;pushNav();render();scrollTo({top:0,behavior:RM.matches?"auto":"smooth"})}
+addEventListener("popstate",()=>{
+  const h=location.hash||"#agenda",m=h.startsWith("#proyectos")?"proy":"agenda",pid=h.split("/")[1]||"todos";
+  fromHist=true;projSel=pid;pAnim=true;if(m!==mode)setMode(m);else render();fromHist=false;
+});
 function setMode(m,first){
   mode=m==="proy"?"proy":"agenda";
   if(mode==="proy")document.documentElement.dataset.mode="proy";else delete document.documentElement.dataset.mode;
@@ -1275,7 +1284,8 @@ function setMode(m,first){
   {const lg=document.querySelector(".logo svg path");if(lg){if(!lg.dataset.ag)lg.dataset.ag=lg.getAttribute("d");lg.setAttribute("d",mode==="proy"?"M3 4h10v3.5H3zm5 6.25h12v3.5H8zM12 16.5h9V20h-9z":lg.dataset.ag);
     if(!first)anim(lg.parentNode,[{transform:"scale(.6) rotate(-12deg)",opacity:.3},{transform:"none",opacity:1}],{duration:320,easing:EASE})}}
   $("fab").setAttribute("aria-label",mode==="proy"?"Nueva actividad":"Nueva tarea");$("fab").querySelector("span").textContent=mode==="proy"?"Nueva actividad":"Nueva tarea";
-  try{localStorage.setItem(MK,mode);history.replaceState(null,"",mode==="proy"?"#proyectos":location.pathname+location.search)}catch(e){}
+  try{localStorage.setItem(MK,mode)}catch(e){}
+  if(!first&&!fromHist)pushNav();
   pAnim=mode==="proy";
   if(!first){render();anim($(mode==="proy"?"proj":"day"),[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:380,easing:EASE_OUT});
     if(mode==="agenda")anim(document.querySelector(".tblcard"),[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:380,delay:60,easing:EASE_OUT,fill:"backwards"});
@@ -1283,13 +1293,13 @@ function setMode(m,first){
 }
 $("tabAg").addEventListener("click",()=>{if(mode!=="agenda")setMode("agenda")});
 $("tabPr").addEventListener("click",()=>{if(mode!=="proy")setMode("proy")});
-setMode(location.hash==="#proyectos"||(location.hash!=="#agenda"&&localStorage.getItem(MK)==="proy")?"proy":"agenda",true);
+{const h=location.hash;if(h.startsWith("#proyectos/"))projSel=h.split("/")[1]||"todos";
+  setMode(h.startsWith("#proyectos")||(h!=="#agenda"&&localStorage.getItem(MK)==="proy")?"proy":"agenda",true);
+  try{history.replaceState({m:mode,p:projSel},"",navHash())}catch(e){}}
 
 /* ---------- Vista ---------- */
 function pRange(acts){
   const T=today(),d=parse(T);
-  if(projRange==="trim"){const q=Math.floor(d.getMonth()/3)*3;return [iso(new Date(d.getFullYear(),q,1)),iso(new Date(d.getFullYear(),q+3,0))]}
-  if(projRange==="sem")return [iso(new Date(d.getFullYear(),d.getMonth()-3,1)),iso(new Date(d.getFullYear(),d.getMonth()+3,0))];
   let a=T,b=T;acts.forEach(x=>[x.inicio,x.fin,x.concluido].forEach(v=>{if(v){if(v<a)a=v;if(v>b)b=v}}));
   const A=parse(a),B=parse(b);return [iso(new Date(A.getFullYear(),A.getMonth(),1)),iso(new Date(B.getFullYear(),B.getMonth()+1,0))];
 }
@@ -1300,35 +1310,22 @@ function renderProj(){
   if(projSel!=="todos"&&!C.some(c=>c.id===projSel))projSel="todos";
   // Proyectos
   const pc=$("pChips");pc.textContent="";
-  const chip=(id,txt,extra)=>el("button",{type:"button",cls:"chip","aria-pressed":String(projSel===id),onclick:()=>{projSel=id;pAnim=true;render()}},[txt,extra]);
+  const chip=(id,txt,extra)=>el("button",{type:"button",cls:"chip","aria-pressed":String(projSel===id),onclick:()=>{if(projSel!==id)goProj(id)}},[txt,extra]);
   if(C.length)pc.append(chip("todos","Todos"),...C.map(c=>chip(c.id,c.nombre+" ",el("span",{cls:"pc",text:avg(actsOf(c.id))+"%"}))));
   pc.append(el("button",{type:"button",cls:"chip addc",onclick:()=>openCat(null)},[plusIcon(),"Proyecto"]));
-  $("pFil").parentElement.hidden=!C.length;
   if(!C.length){
-    $("pFil").textContent="";
     body.append(el("div",{cls:"pempty"},[el("b",{text:"Sin proyectos todavía"}),"Crea tu primer proyecto o carga los que ya tenías en tu Excel «Gestor de proyectos».",
       el("div",{cls:"acts"},[el("button",{type:"button",cls:"btn text",onclick:loadSeed},["Cargar mis proyectos del Excel"]),el("button",{type:"button",cls:"btn filled",onclick:()=>openCat(null)},[plusIcon(),"Nuevo proyecto"])])]));
     return;
   }
   const vis=projSel==="todos"?C:C.filter(c=>c.id===projSel),all=vis.flatMap(c=>actsOf(c.id));
-  // Estatus
-  const F=[["todas","Todas"],["prog","En proceso"],["late","Atrasadas"],["todo","Por iniciar"],["ok","Terminadas"]];
-  const fl=$("pFil");fl.textContent="";
-  F.forEach(([k,n])=>fl.append(el("button",{type:"button",cls:"chip","aria-pressed":String(projFil===k),onclick:()=>{projFil=k;render()}},[n+" ",el("b",{text:String(k==="todas"?all.length:all.filter(a=>stOf(a)===k).length)})])));
-  const rg=$("pRange");rg.textContent="";
-  [["trim","Trimestre"],["sem","6 meses"],["todo","Todo"]].forEach(([k,n])=>rg.append(el("button",{type:"button","aria-pressed":String(projRange===k),onclick:()=>{projRange=k;pAnim=true;render()}},[n])));
-  // Indicadores
-  const T=today(),in14=addDays(T,14),nOk=all.filter(a=>stOf(a)==="ok").length,nLate=all.filter(a=>stOf(a)==="late").length,
-    nSoon=all.filter(a=>stOf(a)!=="ok"&&a.fin&&a.fin>=T&&a.fin<=in14).length,gp=avg(all);
-  body.append(el("div",{cls:"pkpis"},[
-    el("div",{cls:"kpi"},[el("span",{text:"Avance general"}),el("b",{text:gp+"%"}),el("span",{cls:"pb"},[el("i",{style:"width:"+gp+"%"})])]),
-    el("div",{cls:"kpi"},[el("span",{text:"Terminadas"}),el("b",null,[String(nOk),el("small",{text:" de "+all.length})])]),
-    el("div",{cls:"kpi"},[el("span",{text:"Atrasadas"}),el("b",{text:String(nLate)}),el("span",{text:nLate?"Fecha de fin vencida":"Todo en tiempo"})]),
-    el("div",{cls:"kpi"},[el("span",{text:"Vencen en 14 días"}),el("b",{text:String(nSoon)}),el("span",{text:"Hasta el "+shortD(in14)})])]));
+  // Indicador único
+  const nOk=all.filter(a=>stOf(a)==="ok").length;
+  body.append(el("div",{cls:"pkpis one"},[el("div",{cls:"kpi"},[el("span",{text:"Actividades terminadas"}),el("b",null,[String(nOk),el("small",{text:" de "+all.length})]),el("span",{cls:"pb"},[el("i",{style:"width:"+(all.length?Math.round(nOk/all.length*100):0)+"%"})])])]));
   // Resumen por proyecto
   if(projSel==="todos"&&C.length>1){
     body.append(el("div",{cls:"psum"},[el("div",{cls:"psr h"},[el("span",{text:"Proyecto"}),el("span",{text:"Avance"}),el("span",{cls:"num hm",text:"Actividades"}),el("span",{cls:"num hm",text:"Terminadas"}),el("span",{cls:"num",text:"Atrasadas"})]),
-      ...C.map(c=>{const L=actsOf(c.id),p=avg(L);return el("button",{type:"button",cls:"psr",onclick:()=>{projSel=c.id;pAnim=true;render();scrollTo({top:0})}},[el("b",{text:c.nombre}),
+      ...C.map(c=>{const L=actsOf(c.id),p=avg(L);return el("button",{type:"button",cls:"psr",onclick:()=>goProj(c.id)},[el("b",{text:c.nombre}),
         el("span",{cls:"bw"},[el("span",{cls:"pb"},[el("i",{style:"width:"+p+"%"})]),el("span",{cls:"num",style:"width:38px",text:p+"%"})]),
         el("span",{cls:"num hm",text:String(L.length)}),el("span",{cls:"num hm",text:String(L.filter(a=>stOf(a)==="ok").length)}),el("span",{cls:"num",text:String(L.filter(a=>stOf(a)==="late").length)})])})]));
   }
@@ -1336,7 +1333,6 @@ function renderProj(){
   const shown=a=>projFil==="todas"||stOf(a)===projFil;
   const R=pRange(all.filter(shown).length?all.filter(shown):all),R0=parse(R[0]),SPAN=(parse(R[1])-R0)/864e5+1,X=s=>(parse(s)-R0)/864e5/SPAN*100,XE=s=>X(s)+100/SPAN;
   const resumen=projSel==="todos"&&C.length>1;
-  rg.hidden=resumen;
   if(resumen)body.append(el("p",{cls:"hint",style:"text-align:center;margin:0 0 20px",text:"Toca un proyecto para ver su diagrama de Gantt."}));
   else vis.forEach(c=>body.append(projCard(c,actsOf(c.id).filter(shown),{R,X,XE})));
   if(pAnim&&!RM.matches){
@@ -1440,7 +1436,7 @@ function openAct(id,pre){
   $("aHead").textContent=a?"Actividad":"Nueva actividad";
   const sc=$("aC");sc.textContent="";C.forEach(c=>sc.append(el("option",{value:c.id,text:c.nombre})));sc.value=draft.cat;
   $("aT").value=draft.titulo;$("aS").value=draft.seccion||"";$("aR").value=draft.responsable||"";$("aI").value=draft.inicio||"";$("aF").value=draft.fin||"";$("aK").value=draft.concluido||"";$("aN").value=draft.comentarios||"";
-  $("aV").value=String(Math.round((+draft.avance||0)/5)*5);$("aAuto").checked=draft.auto!==false;$("aDel").hidden=!a;
+  $("aV").value=String(Math.round((+draft.avance||0)/5)*5);$("aAuto").checked=draft.auto!==false;$("aDel").hidden=!a;$("aAgW").hidden=!!a;$("aAg").checked=true;
   fillSecs();const rs=$("aResp");rs.textContent="";[...new Set(items.filter(x=>x.tipo==="act"&&x.responsable).map(x=>x.responsable))].sort().forEach(r=>rs.append(el("option",{value:r})));
   linkEditor($("aLinks"),draft.enlaces);fillActTasks();
   $("dlgAct").showModal();fit($("aT"));fit($("aN"));$("dlgAct").scrollTop=0;if(a)$("aHead").focus();else $("aT").focus();
@@ -1471,7 +1467,13 @@ $("fAct").addEventListener("submit",async e=>{
     concluido:$("aK").value||"",comentarios:$("aN").value.trim(),avance:+$("aV").value,auto:$("aAuto").checked,enlaces:draft.enlaces.slice(),tareas:base.tareas||[],orden:base.orden||draft.orden||Date.now()});
   if(it.fin&&it.inicio&&it.fin<it.inicio){snack("La fecha de fin debe ser después del inicio");$("aF").focus();return}
   if(pct(it)>=100&&!it.concluido)it.concluido=today();
-  const nuevo=draft.nuevo;$("dlgAct").close();await pstore.saveMany([it]);snack(nuevo?"Actividad agregada":"Actividad guardada");
+  const nuevo=draft.nuevo;$("dlgAct").close();
+  if(nuevo&&$("aAg").checked&&pct(it)<100){
+    const c=itemById(it.cat),tk={id:uid(),titulo:it.titulo,fechaSolicitud:today(),fechaLimite:it.fin||"",desde:it.inicio&&it.inicio>today()?it.inicio:"",desdeHora:null,prioridad:"media",quien:it.responsable||"",
+      detalles:(c?"Proyecto: "+c.nombre+(it.seccion&&it.seccion!=="General"?" · "+it.seccion:""):"")+(it.comentarios?"\n"+it.comentarios:""),estado:"pendiente",avance:+it.avance||0,enlaces:it.enlaces.filter(l=>safeUrl(l.url)),fotos:[],creado:Date.now()};
+    it.tareas=[tk.id];await pstore.saveMany([it]);
+    try{tk.horas=await estimate(tk);await store.add(tk);snack("Actividad agregada y puesta en tu agenda")}catch(e){snack("Actividad guardada, pero no se pudo crear la tarea en la agenda")}
+  }else{await pstore.saveMany([it]);snack(nuevo?"Actividad agregada":"Actividad guardada")}
 });
 $("aDel").addEventListener("click",async()=>{const a=itemById(draft.id);$("dlgAct").close();if(!a)return;await pstore.remove([a.id]);snack("Actividad eliminada",()=>pstore.saveMany([a]))});
 $("dlgAct").addEventListener("close",()=>{draft=null});
@@ -1486,7 +1488,7 @@ function openCat(id){
 $("fCat").addEventListener("submit",async e=>{
   e.preventDefault();const n=$("pN").value.trim();if(!n){$("pN").focus();snack("Escribe el nombre del proyecto");return}
   const nuevo=!itemById(catDraft.id),it=Object.assign({},catDraft,{nombre:n,periodo:$("pPer").value.trim(),enlaces:catDraft.enlaces.filter(l=>l.url||l.nombre)});
-  $("dlgCat").close();await pstore.saveMany([it]);if(nuevo){projSel=it.id;pAnim=true;render()}snack(nuevo?"Proyecto creado: agrégale actividades con +":"Proyecto guardado");
+  $("dlgCat").close();await pstore.saveMany([it]);if(nuevo)goProj(it.id);snack(nuevo?"Proyecto creado: agrégale actividades con +":"Proyecto guardado");
 });
 $("pcDel").addEventListener("click",async()=>{
   const c=itemById(catDraft.id);if(!c)return;const L=actsOf(c.id);$("dlgCat").close();
