@@ -632,20 +632,15 @@ table.pt .links{min-width:170px;padding:2px 0}
   <div class="fields">
     <div class="f w"><textarea id="aT" maxlength="250" rows="2"></textarea><label for="aT">Actividad / resultado esperado</label></div>
     <div class="f"><select id="aC"></select><label for="aC">Proyecto</label></div>
-    <div class="f"><input id="aS" maxlength="60" list="aSecs" autocomplete="off"><label for="aS">Sección (p. ej. Predio 1)</label></div>
     <div class="f"><input id="aR" maxlength="80" list="aResp" autocomplete="off"><label for="aR">Responsable</label></div>
-    <div class="f"><select id="aV"></select><label for="aV">Avance</label></div>
     <div class="f"><input id="aI" type="date"><label for="aI">Inicio</label></div>
     <div class="f"><input id="aF" type="date"><label for="aF">Fin</label></div>
-    <div class="f w"><input id="aK" type="date"><label for="aK">Fecha en que se concluyó</label></div>
-    <div class="f w"><textarea id="aN" maxlength="1500" rows="3"></textarea><label for="aN">Comentarios / estatus</label></div>
+    <div class="f"><select id="aV"></select><label for="aV">Avance</label></div>
+    <div class="f"><input id="aK" type="date"><label for="aK">Fecha en que se concluyó</label></div>
+    <div class="f w"><textarea id="aN" maxlength="1500" rows="3"></textarea><label for="aN">Comentarios</label></div>
   </div>
-  <datalist id="aSecs"></datalist><datalist id="aResp"></datalist>
-  <label class="toggle" id="aAgW"><input type="checkbox" id="aAg" checked> Ponerla también en mi agenda como tarea</label>
-  <label class="toggle"><input type="checkbox" id="aAuto"> Calcular el avance con las tareas ligadas de la agenda</label>
-  <p class="autoinfo" id="aAutoInfo"></p>
+  <datalist id="aResp"></datalist>
   <div class="esec"><div class="eh">Enlaces: carpetas, Excel, fotos, comparativos</div><div id="aLinks"></div></div>
-  <div class="esec"><div class="eh">Tareas de la agenda ligadas</div><div id="aTasks"></div></div>
   <div class="acts"><button type="button" class="btn text" id="aDel">Eliminar</button><span class="sp"></span><button type="button" class="btn text" data-close>Cancelar</button><button type="submit" class="btn filled">Guardar</button></div>
 </form></dialog>
 
@@ -659,7 +654,6 @@ table.pt .links{min-width:170px;padding:2px 0}
   <h3 id="cHead">Proyecto</h3>
   <div class="fields">
     <div class="f w"><input id="pN" maxlength="80" autocomplete="off"><label for="pN">Nombre del proyecto (p. ej. Base Chihuahua)</label></div>
-    <div class="f w"><input id="pPer" maxlength="60" autocomplete="off"><label for="pPer">Periodo (p. ej. Cuarto trimestre 2026)</label></div>
   </div>
   <div class="esec"><div class="eh">Carpetas y enlaces del proyecto</div><div id="pLinks"></div></div>
   <div class="acts"><button type="button" class="btn text" id="pcDel">Eliminar</button><span class="sp"></span><button type="button" class="btn text" data-close>Cancelar</button><button type="submit" class="btn filled">Guardar</button></div>
@@ -784,7 +778,7 @@ $("fSetup").addEventListener("submit",async e=>{
   b.disabled=false;b.textContent="Conectar";
 });
 
-async function save(id,p){try{await store.update(id,p)}catch(e){snack("No se pudo guardar el cambio")}}
+async function save(id,p){try{await store.update(id,p);if(typeof syncFromTask==="function")await syncFromTask(id,p)}catch(e){snack("No se pudo guardar el cambio")}}
 
 /* ---------- Horario de cada día (lunes a viernes, y sábado aparte) ---------- */
 function hoursFor(d){
@@ -882,7 +876,6 @@ function render(){
   const open=tasks.filter(t=>t.estado!=="hecho"),nv=open.filter(t=>P.info[t.id].vencida).length,nr=open.filter(t=>P.info[t.id].riesgo).length;
   fl.append(el("span",{cls:"alert",text:[nv?nv+(nv===1?" vencida":" vencidas"):"",nr?nr+" en riesgo":""].filter(Boolean).join(" · ")}));
   renderDay();renderTable();renderProj();
-  if($("dlgAct").open)fillActTasks();
   if($("dlgG").open)fillGantt();
   if($("dlgEdit").open)fillEditExtras();
   if($("dlgView").open)fillView();
@@ -1064,8 +1057,47 @@ function projOptions(sel,cur){
 }
 // Una tarea ligada a un proyecto se vuelve una actividad de ese proyecto
 function actFromTask(t,cid){
-  return {id:uid(),tipo:"act",cat:cid,seccion:"General",titulo:t.titulo,comentarios:"",responsable:t.quien||"",inicio:t.desde||t.fechaSolicitud||today(),fin:t.fechaLimite||"",
-    concluido:"",avance:+t.avance||0,auto:true,enlaces:(t.enlaces||[]).slice(),tareas:[t.id],origen:"agenda",orden:Date.now()};
+  return {id:uid(),tipo:"act",cat:cid,titulo:t.titulo,comentarios:t.detalles||"",responsable:t.quien||"",inicio:t.desde||t.fechaSolicitud||today(),fin:t.fechaLimite||"",
+    concluido:"",avance:t.estado==="hecho"?100:+t.avance||0,enlaces:(t.enlaces||[]).slice(),tareas:[t.id],origen:"agenda",orden:Date.now()};
+}
+// La actividad y su tarea son la misma: estos campos se copian en ambos sentidos
+function taskFields(a){
+  const T=today();
+  return {titulo:a.titulo,detalles:a.comentarios||"",quien:a.responsable||"",fechaLimite:a.fin||"",desde:a.inicio&&a.inicio>T?a.inicio:"",
+    enlaces:(a.enlaces||[]).filter(l=>safeUrl(l.url)),avance:Math.min(100,+a.avance||0),estado:+a.avance>=100?"hecho":"pendiente"};
+}
+// Ajuste único de versiones anteriores: avance tomado de la tarea y nota sin "Proyecto: …"
+function migrarPares(){
+  const ch=[];
+  items.forEach(a=>{if(a.tipo!=="act")return;const t=(a.tareas||[]).map(find).find(Boolean);
+    if(!t){if("auto" in a||"seccion" in a){const n=Object.assign({},a);delete n.auto;delete n.seccion;ch.push(n)}return}
+    let n=null;
+    if("auto" in a||"seccion" in a){n=Object.assign({},a);if(a.auto!==false)n.avance=t.estado==="hecho"?100:+t.avance||0;delete n.auto;delete n.seccion}
+    if(/^Proyecto: /.test(t.detalles||"")){n=n||Object.assign({},a);syncToTask(n,t)}
+    if(n)ch.push(n);
+  });
+  if(ch.length)pstore.saveMany(ch);
+}
+let syncing=false;
+async function syncToTask(a,t){
+  const f=taskFields(a),p={};
+  ["titulo","detalles","quien","fechaLimite","avance","estado"].forEach(k=>{if((t[k]??"")!==f[k])p[k]=f[k]});
+  if(JSON.stringify(t.enlaces||[])!==JSON.stringify(f.enlaces))p.enlaces=f.enlaces;
+  if(f.desde!==(t.desde||"")&&(f.desde||t.desde>today()))p.desde=f.desde;
+  if(p.estado==="hecho")p.terminado=Date.now();
+  if(Object.keys(p).length){syncing=true;try{await store.update(t.id,p)}catch(e){}syncing=false}
+}
+async function syncFromTask(id,p){
+  if(syncing)return;const a=actOfTask(id),t=find(id);if(!a||!t)return;
+  const n={};
+  if("titulo" in p)n.titulo=t.titulo;
+  if("detalles" in p)n.comentarios=t.detalles||"";
+  if("quien" in p)n.responsable=t.quien||"";
+  if("fechaLimite" in p)n.fin=t.fechaLimite||"";
+  if("desde" in p&&t.desde)n.inicio=t.desde;
+  if("enlaces" in p){const extra=(a.enlaces||[]).filter(l=>!safeUrl(l.url));n.enlaces=(t.enlaces||[]).concat(extra)}
+  if("avance" in p||"estado" in p){n.avance=t.estado==="hecho"?100:Math.min(100,+t.avance||0);if(n.avance>=100&&!a.concluido)n.concluido=today();if(n.avance<100)n.concluido=""}
+  if(Object.keys(n).length)await pstore.saveMany([Object.assign({},a,n)]);
 }
 async function setTaskProject(t,cid){
   const a=actOfTask(t.id);
@@ -1073,7 +1105,7 @@ async function setTaskProject(t,cid){
   if(a){
     const solo=(a.tareas||[]).length<=1;
     if(!cid){if(solo&&a.origen==="agenda")await pstore.remove([a.id]);else await linkTask(t.id,null);return}
-    if(solo){await pstore.saveMany([Object.assign({},a,{cat:cid,seccion:"General"})]);return}
+    if(solo){await pstore.saveMany([Object.assign({},a,{cat:cid})]);return}
     await linkTask(t.id,null);
   }
   if(cid)await pstore.saveMany([actFromTask(t,cid)]);
@@ -1301,9 +1333,7 @@ const actsOf=cid=>items.filter(x=>x.tipo==="act"&&x.cat===cid).sort((a,b)=>(a.or
 const itemById=id=>items.find(x=>x.id===id);
 const linkedTasks=a=>(a.tareas||[]).map(find).filter(Boolean);
 const actOfTask=tid=>items.find(x=>x.tipo==="act"&&(x.tareas||[]).includes(tid));
-const autoOn=a=>a.auto!==false&&linkedTasks(a).length>0;
 function pct(a){
-  if(autoOn(a)){const L=linkedTasks(a);return Math.round(L.reduce((m,t)=>m+(t.estado==="hecho"?100:Math.min(100,+t.avance||0)),0)/L.length)}
   return Math.max(0,Math.min(100,Math.round(+a.avance||0)));
 }
 const ST={ok:"Terminado",prog:"En proceso",todo:"Sin comenzar"};
@@ -1322,6 +1352,7 @@ const pstore={
         writeLS(PKC,items);
         if(tasks.length){const huer=items.filter(a=>a.tipo==="act"&&(a.tareas||[]).length&&!(a.tareas||[]).some(id=>find(id)));
           if(huer.length){items=items.filter(a=>!huer.includes(a));writeLS(PKC,items);gs("projRemove",huer.map(a=>a.id)).catch(()=>{})}}
+        migrarPares();
       }catch(e){
         if(e&&e.code==="CLAVE_INVALIDA")return;
         if(e instanceof TypeError){pmode="srv";items=readLS(PKC)}   // sin internet: muestra la última copia
@@ -1463,7 +1494,7 @@ function projCard(c,acts,G){
   const card=el("article",{cls:"pcard"});
   card.append(el("div",{cls:"phd"},[
     el("div",{cls:"ring",style:"--p:"+p},[el("b",{text:p+"%"})]),
-    el("div",{cls:"ttl"},[el("h2",{text:c.nombre}),c.periodo?el("div",{cls:"sub",text:c.periodo}):null,
+    el("div",{cls:"ttl"},[el("h2",{text:c.nombre}),
       el("div",{cls:"okp",title:"Actividades terminadas"},[checkIcon(),el("span",null,[el("b",{text:String(nOk)})," de "+L.length+" terminadas"]),el("span",{cls:"pb"},[el("i",{style:"width:"+(L.length?Math.round(nOk/L.length*100):0)+"%"})])])]),
     el("div",{cls:"pact"},[
       el("button",{type:"button",cls:"icon","aria-label":"Exportar "+c.nombre+" en PDF",title:"Exportar PDF",onclick:exportPdf},[pdfIcon()]),
@@ -1480,13 +1511,7 @@ function tableEl(c,acts){
   const L=actsOf(c.id),T=today();
   const head=el("tr",null,[["pc1","Actividad"],["pcm","Comentarios"],["","Inicio"],["","Fin"],["","Progreso"],["","Enlaces"],["","Estatus"]].map(([k,n])=>el("th",{cls:k||null},[el("span",{text:n})])));
   const body=el("tbody");
-  const secs=[];acts.forEach(a=>{const s=a.seccion||"General";if(!secs.includes(s))secs.push(s)});
-  const multi=secs.length>1||(secs[0]&&secs[0]!=="General");
-  secs.forEach(s=>{
-    const SA=acts.filter(a=>(a.seccion||"General")===s),all=L.filter(a=>(a.seccion||"General")===s);
-    if(multi)body.append(el("tr",{cls:"psec"},[el("td",{cls:"pc1"},[el("div",{cls:"psh2"},[el("b",{text:s}),el("span",{text:avg(all)+"% · "+all.length}),
-      el("button",{type:"button",cls:"gadd","aria-label":"Nueva actividad en "+s,title:"Nueva actividad en "+s,onclick:()=>openAct(null,{cat:c.id,seccion:s})},[plusIcon()])])]),el("td",{colspan:"6"})]));
-    SA.forEach(a=>{
+  acts.forEach(a=>{
       const p=pct(a),st=stOf(a),links=(a.enlaces||[]);
       const lk=el("div",{cls:"links"},links.slice(0,3).map(l=>{const u=safeUrl(l.url);return u?el("a",{cls:"lk",href:u,target:"_blank",rel:"noopener noreferrer",title:(l.nombre||guessName(u))+" · "+u,onclick:e=>e.stopPropagation()},[kindIcon(u),el("span",{text:l.nombre||guessName(u)})]):el("span",{cls:"lk ph",title:"Sin enlace: abre la actividad para pegarlo"},[linkIcon(),el("span",{text:l.nombre||"Enlace"})])}));
       if(links.length>3)lk.append(el("span",{cls:"more",text:"+"+(links.length-3)}));if(!links.length)lk.append(el("span",{cls:"more",text:"—"}));
@@ -1498,7 +1523,6 @@ function tableEl(c,acts){
         el("td",null,[el("div",{cls:"prog"},[el("span",{cls:"cv num",text:p+"%"}),el("span",{cls:"pb"},[el("i",{style:"width:"+p+"%"})])])]),
         el("td",null,[lk]),
         el("td",null,[el("span",{cls:"stc s-"+st,text:ST[st]})])]));
-    });
   });
   return el("div",{cls:"ptbl"},[el("table",{cls:"pt"},[el("thead",null,[head]),body])]);
 }
@@ -1609,48 +1633,32 @@ for(let k=0;k<=100;k+=5)$("aV").append(el("option",{value:String(k),text:k+"%"})
 function openAct(id,pre){
   const C=cats();if(!C.length){openCat(null);return}
   const a=id?itemById(id):null;if(id&&!a)return;
-  draft=a?JSON.parse(JSON.stringify(a)):Object.assign({id:uid(),tipo:"act",cat:projSel!=="todos"?projSel:C[0].id,seccion:"",titulo:"",comentarios:"",responsable:"",inicio:today(),fin:"",concluido:"",avance:0,enlaces:[],tareas:[],orden:Date.now()},pre||{});
+  draft=a?JSON.parse(JSON.stringify(a)):Object.assign({id:uid(),tipo:"act",cat:projSel!=="todos"?projSel:C[0].id,titulo:"",comentarios:"",responsable:"",inicio:today(),fin:"",concluido:"",avance:0,enlaces:[],tareas:[],orden:Date.now()},pre||{});
   draft.nuevo=!a;
   $("aHead").textContent=a?"Actividad":"Nueva actividad";
   const sc=$("aC");sc.textContent="";C.forEach(c=>sc.append(el("option",{value:c.id,text:c.nombre})));sc.value=draft.cat;
-  $("aT").value=draft.titulo;$("aS").value=draft.seccion||"";$("aR").value=draft.responsable||"";$("aI").value=draft.inicio||"";$("aF").value=draft.fin||"";$("aK").value=draft.concluido||"";$("aN").value=draft.comentarios||"";
-  $("aV").value=String(Math.round((+draft.avance||0)/5)*5);$("aAuto").checked=draft.auto!==false;$("aDel").hidden=!a;$("aAgW").hidden=!!a;$("aAg").checked=true;
-  fillSecs();const rs=$("aResp");rs.textContent="";[...new Set(items.filter(x=>x.tipo==="act"&&x.responsable).map(x=>x.responsable))].sort().forEach(r=>rs.append(el("option",{value:r})));
-  linkEditor($("aLinks"),draft.enlaces);fillActTasks();
+  $("aT").value=draft.titulo;$("aR").value=draft.responsable||"";$("aI").value=draft.inicio||"";$("aF").value=draft.fin||"";$("aK").value=draft.concluido||"";$("aN").value=draft.comentarios||"";
+  $("aV").value=String(Math.round((+draft.avance||0)/5)*5);$("aDel").hidden=!a;
+  const rs=$("aResp");rs.textContent="";[...new Set(items.filter(x=>x.tipo==="act"&&x.responsable).map(x=>x.responsable))].sort().forEach(r=>rs.append(el("option",{value:r})));
+  linkEditor($("aLinks"),draft.enlaces);
   $("dlgAct").showModal();fit($("aT"));fit($("aN"));$("dlgAct").scrollTop=0;if(a)$("aHead").focus();else $("aT").focus();
 }
-function fillSecs(){const ds=$("aSecs");ds.textContent="";[...new Set(actsOf($("aC").value).map(x=>x.seccion).filter(Boolean))].forEach(s=>ds.append(el("option",{value:s})))}
-$("aC").addEventListener("change",fillSecs);
 $("aT").addEventListener("input",()=>fit($("aT")));$("aN").addEventListener("input",()=>fit($("aN")));
-$("aAuto").addEventListener("change",()=>{draft.auto=$("aAuto").checked;fillActTasks()});
-function fillActTasks(){
-  if(!draft)return;
-  const box=$("aTasks");box.textContent="";const a=itemById(draft.id);
-  const lt=a?linkedTasks(a):[],auto=$("aAuto").checked&&lt.length>0;
-  $("aV").disabled=auto;
-  $("aAutoInfo").textContent=!lt.length?"Sin tareas ligadas: el avance es el que elijas arriba.":auto?"Avance calculado: "+Math.round(lt.reduce((m,t)=>m+(t.estado==="hecho"?100:+t.avance||0),0)/lt.length)+"% (promedio de "+lt.length+(lt.length===1?" tarea":" tareas")+"). Sube solo conforme las cierras en tu agenda.":"Avance a mano: las tareas ligadas no lo modifican.";
-  if(!a){box.append(el("p",{cls:"hint",style:"margin:0",text:"Guarda la actividad y después podrás ligarle tareas de tu agenda."}));return}
-  box.append(el("div",{cls:"atl"},lt.length?lt.map(t=>{const done=t.estado==="hecho",av=done?100:+t.avance||0;return el("div",{cls:"atr"+(done?" done":"")},[
-    el("span",{cls:"sd "+(done?"ok":av>0?"prog":"todo")}),el("button",{type:"button",cls:"att",title:"Ver tarea",onclick:()=>openView(t.id),text:t.titulo}),el("span",{cls:"num",text:av+"%"}),
-    el("button",{type:"button",cls:"icon sm","aria-label":"Desligar "+t.titulo,title:"Desligar",onclick:async()=>{await linkTask(t.id,null);fillActTasks()}},[xIcon()])])}):[el("span",{cls:"more",text:"Ninguna tarea ligada."})]));
-  const free=tasks.filter(t=>t.estado!=="hecho"&&!actOfTask(t.id));
-  const sel=el("select",{"aria-label":"Ligar una tarea existente"},[el("option",{value:"",text:free.length?"Ligar una tarea que ya tengo…":"No hay tareas abiertas sin ligar"}),...free.map(t=>el("option",{value:t.id,text:t.titulo}))]);
-  sel.addEventListener("change",async()=>{if(sel.value){await linkTask(sel.value,a.id);fillActTasks();snack("Tarea ligada a la actividad")}});
-  box.append(el("div",{cls:"ladd2"},[sel,el("button",{type:"button",cls:"btn tonal",onclick:()=>openNew({act:a.id,titulo:""})},[plusIcon(),"Nueva tarea en agenda"])]));
-}
 $("fAct").addEventListener("submit",async e=>{
   e.preventDefault();const ti=$("aT").value.trim();if(!ti){$("aT").focus();snack("Escribe la actividad");return}
   const base=itemById(draft.id)||{};
-  const it=Object.assign({},base,{id:draft.id,tipo:"act",cat:$("aC").value,seccion:$("aS").value.trim()||"General",titulo:ti,responsable:$("aR").value.trim(),inicio:$("aI").value||"",fin:$("aF").value||"",
-    concluido:$("aK").value||"",comentarios:$("aN").value.trim(),avance:+$("aV").value,auto:$("aAuto").checked,enlaces:draft.enlaces.slice(),tareas:base.tareas||[],orden:base.orden||draft.orden||Date.now()});
+  const it=Object.assign({},base,{id:draft.id,tipo:"act",cat:$("aC").value,titulo:ti,responsable:$("aR").value.trim(),inicio:$("aI").value||"",fin:$("aF").value||"",
+    concluido:$("aK").value||"",comentarios:$("aN").value.trim(),avance:+$("aV").value,enlaces:draft.enlaces.slice(),tareas:base.tareas||[],orden:base.orden||draft.orden||Date.now()});
+  delete it.seccion;delete it.auto;
   if(it.fin&&it.inicio&&it.fin<it.inicio){snack("La fecha de fin debe ser después del inicio");$("aF").focus();return}
-  if(pct(it)>=100&&!it.concluido)it.concluido=today();
+  if(it.avance>=100&&!it.concluido)it.concluido=today();
   const nuevo=draft.nuevo;$("dlgAct").close();
-  if(nuevo&&$("aAg").checked&&pct(it)<100){
-    const c=itemById(it.cat),tk={id:uid(),titulo:it.titulo,fechaSolicitud:today(),fechaLimite:it.fin||"",desde:it.inicio&&it.inicio>today()?it.inicio:"",desdeHora:null,prioridad:"media",quien:it.responsable||"",
-      detalles:(c?"Proyecto: "+c.nombre+(it.seccion&&it.seccion!=="General"?" · "+it.seccion:""):"")+(it.comentarios?"\n"+it.comentarios:""),estado:"pendiente",avance:+it.avance||0,enlaces:it.enlaces.filter(l=>safeUrl(l.url)),fotos:[],creado:Date.now()};
-    it.tareas=[tk.id];await pstore.saveMany([it]);
-    try{tk.horas=await estimate(tk);await store.add(tk);snack("Actividad agregada y puesta en tu agenda")}catch(e){snack("Actividad guardada, pero no se pudo crear la tarea en la agenda")}
+  const tk=(it.tareas||[]).map(find).find(Boolean);
+  if(tk){await pstore.saveMany([it]);await syncToTask(it,tk);snack(nuevo?"Actividad agregada":"Actividad guardada, también en tu agenda")}
+  else if(it.avance<100){
+    const t={id:uid(),fechaSolicitud:today(),desdeHora:null,prioridad:"media",estado:"pendiente",fotos:[],creado:Date.now()};
+    Object.assign(t,taskFields(it));it.tareas=[t.id];await pstore.saveMany([it]);
+    try{t.horas=await estimate(t);await store.add(t);snack(nuevo?"Actividad agregada y puesta en tu agenda":"Actividad guardada y puesta en tu agenda")}catch(e){snack("Actividad guardada, pero no se pudo crear la tarea en la agenda")}
   }else{await pstore.saveMany([it]);snack(nuevo?"Actividad agregada":"Actividad guardada")}
 });
 $("aDel").addEventListener("click",async()=>{
@@ -1664,13 +1672,13 @@ $("dlgAct").addEventListener("close",()=>{draft=null});
 /* ---------- Proyecto ---------- */
 function openCat(id){
   const c=id?itemById(id):null;
-  catDraft=c?JSON.parse(JSON.stringify(c)):{id:uid(),tipo:"cat",nombre:"",periodo:"",enlaces:[{nombre:"Carpeta del proyecto",url:""}],orden:Date.now()};
-  $("cHead").textContent=c?"Editar proyecto":"Nuevo proyecto";$("pN").value=catDraft.nombre;$("pPer").value=catDraft.periodo||"";$("pcDel").hidden=!c;
+  catDraft=c?JSON.parse(JSON.stringify(c)):{id:uid(),tipo:"cat",nombre:"",enlaces:[{nombre:"Carpeta del proyecto",url:""}],orden:Date.now()};
+  $("cHead").textContent=c?"Editar proyecto":"Nuevo proyecto";$("pN").value=catDraft.nombre;$("pcDel").hidden=!c;
   linkEditor($("pLinks"),catDraft.enlaces);$("dlgCat").showModal();$("pN").focus();
 }
 $("fCat").addEventListener("submit",async e=>{
   e.preventDefault();const n=$("pN").value.trim();if(!n){$("pN").focus();snack("Escribe el nombre del proyecto");return}
-  const nuevo=!itemById(catDraft.id),it=Object.assign({},catDraft,{nombre:n,periodo:$("pPer").value.trim(),enlaces:catDraft.enlaces.filter(l=>l.url||l.nombre)});
+  const nuevo=!itemById(catDraft.id),it=Object.assign({},catDraft,{nombre:n,enlaces:catDraft.enlaces.filter(l=>l.url||l.nombre)});
   $("dlgCat").close();await pstore.saveMany([it]);if(nuevo)goProj(it.id);snack(nuevo?"Proyecto creado: agrégale actividades con +":"Proyecto guardado");
 });
 $("pcDel").addEventListener("click",async()=>{
