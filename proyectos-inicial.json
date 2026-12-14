@@ -1,0 +1,1119 @@
+{
+"version": 1,
+"items": [
+{
+"id": "c1",
+"tipo": "cat",
+"nombre": "Patio Candameño",
+"periodo": "Cuarto Trimestre, 2026",
+"enlaces": [
+{
+"nombre": "Carpeta Deana",
+"url": ""
+},
+{
+"nombre": "Carpeta Dirección",
+"url": ""
+}
+],
+"orden": 0
+},
+{
+"id": "a1",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 1",
+"titulo": "Reparación de puerta corrediza",
+"comentarios": "Factura en proceso de pago, proveedor en programación.",
+"responsable": "Corassa",
+"inicio": "2026-06-10",
+"fin": "2026-06-20",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Cotización Reparación de puerta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 1
+},
+{
+"id": "a2",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 1",
+"titulo": "Contar con un terreno apto para su uso en Predio 1",
+"comentarios": "Por cotizar. 13,068.94 m2",
+"responsable": "Alejandro",
+"inicio": "",
+"fin": "",
+"concluido": "",
+"avance": 1,
+"enlaces": [],
+"tareas": [],
+"orden": 2
+},
+{
+"id": "a3",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 1",
+"titulo": "Aumentar terracería hasta hombre izquierdo Dren.",
+"comentarios": "",
+"responsable": "",
+"inicio": "",
+"fin": "",
+"concluido": "",
+"avance": 0,
+"enlaces": [],
+"tareas": [],
+"orden": 3
+},
+{
+"id": "a4",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 2",
+"titulo": "Cotización de rampa de acceso a predio 2",
+"comentarios": "Pendiente cotización por parte de Alejandro.",
+"responsable": "Alejandro",
+"inicio": "2026-07-06",
+"fin": "2026-08-26",
+"concluido": "",
+"avance": 15,
+"enlaces": [],
+"tareas": [],
+"orden": 4
+},
+{
+"id": "a5",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 2",
+"titulo": "Instalar puerta abatible.",
+"comentarios": "Fabricando puerta actualmente: (2x4.5 mts abatible,se abre al exterior con tope y picaporte, bisagras reforzadas).",
+"responsable": "Corassa",
+"inicio": "2026-07-08",
+"fin": "2026-09-21",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Presentación Entrada",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 5
+},
+{
+"id": "a6",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 2",
+"titulo": "Instalación de murete de concreto.",
+"comentarios": "Finalizado. Limpieza talud pendiente para no dejar malla más alta de 2.5m",
+"responsable": "Alejandro",
+"inicio": "2026-06-01",
+"fin": "2026-06-12",
+"concluido": "2026-06-12",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Muros de contención",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 6
+},
+{
+"id": "a7",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 2",
+"titulo": "Instalación de Reja acero sobre murete.",
+"comentarios": "Postes sembrados, actualmente instalación de reja acero.",
+"responsable": "Corassa",
+"inicio": "2026-06-01",
+"fin": "2026-07-11",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Reinstalar rejacero despues sob",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 7
+},
+{
+"id": "a8",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 2",
+"titulo": "Circuito electrico independiente y sistema CCTV.",
+"comentarios": "14 oct se recoge el equipo (cámaras restantes) en Base BEX.",
+"responsable": "RH Ingeniería",
+"inicio": "2026-07-27",
+"fin": "2026-11-04",
+"concluido": "",
+"avance": 60,
+"enlaces": [
+{
+"nombre": "Resumen Costos RH Ingenieria",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 8
+},
+{
+"id": "a9",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Instalación de murete de contención",
+"comentarios": "Finalizado. Limpieza talud pendiente para no dejar malla más alta de 2.5m",
+"responsable": "Alejandro",
+"inicio": "2026-05-05",
+"fin": "2026-06-12",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Muros de contención",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 9
+},
+{
+"id": "a10",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Instalación de reja acero restante sobre muro.",
+"comentarios": "Postes sembrados, Colocación de reja, falta pua y navaja.",
+"responsable": "Corassa",
+"inicio": "2026-06-01",
+"fin": "2026-07-11",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Reinstalar rejacero despues sob",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 10
+},
+{
+"id": "a11",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Entrega de puerta instalada por proveedor.",
+"comentarios": "Pruebas de cierre y abertura. Reparaciones por parte del proveedor por nivelación y asegurar la puerta abierta.",
+"responsable": "Corassa",
+"inicio": "2026-08-17",
+"fin": "2026-10-24",
+"concluido": "",
+"avance": 95,
+"enlaces": [
+{
+"nombre": "Presentación Puerta retrabajo Predio 3",
+"url": ""
+},
+{
+"nombre": "Cotizacion",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 11
+},
+{
+"id": "a12",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Operar con mecanismos de entrada y salida remotos (plumas)",
+"comentarios": "Cotización lista.",
+"responsable": "ROSS CCTV",
+"inicio": "2026-07-27",
+"fin": "2026-11-30",
+"concluido": "",
+"avance": 20,
+"enlaces": [
+{
+"nombre": "PLUMAS",
+"url": ""
+},
+{
+"nombre": "Carpeta cotizaciones",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 12
+},
+{
+"id": "a13",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Contar un predio 3 iluminado",
+"comentarios": "Termino de instalación.",
+"responsable": "RH Ingeniería",
+"inicio": "2026-02-20",
+"fin": "2026-05-30",
+"concluido": "2026-05-30",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 13
+},
+{
+"id": "a14",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Tener un control de iluminación automático para todos los predios.",
+"comentarios": "Se comienza con instalación y se deja botonera manual, actualmente ya en funcionamiento.",
+"responsable": "RH Ingeniería",
+"inicio": "2026-05-07",
+"fin": "2026-06-09",
+"concluido": "2026-06-09",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Control de iluminación",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 14
+},
+{
+"id": "a15",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Contar con un circuito electrico independiente.",
+"comentarios": "24 jun, se definió conexión a Caseta y se concluyó, 26 de jun.",
+"responsable": "RH Ingeniería",
+"inicio": "2026-05-18",
+"fin": "2026-06-30",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Resumen Costos RH Ingenieria",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 15
+},
+{
+"id": "a16",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Contar con un sistema CCTV",
+"comentarios": "Pendiente instalar un equipo de computo sencillo para monitoreo de cámaras.",
+"responsable": "ROSS CCTV",
+"inicio": "2026-07-01",
+"fin": "2026-11-24",
+"concluido": "",
+"avance": 99,
+"enlaces": [
+{
+"nombre": "CCTV / Evidencia de Cámaras",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 16
+},
+{
+"id": "a17",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Contar con disponibilidad de remolques en el patio.",
+"comentarios": "Revisar proceso y Layout",
+"responsable": "Jonathan S. / Manuel C.",
+"inicio": "2026-08-24",
+"fin": "2026-10-19",
+"concluido": "",
+"avance": 50,
+"enlaces": [
+{
+"nombre": "Instructivo",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 17
+},
+{
+"id": "a18",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 3",
+"titulo": "Malla sombra para entrada (área de inspección)",
+"comentarios": "Cotización de dimensiones similares a la entrada de BEX Porvenir.",
+"responsable": "ATICO",
+"inicio": "2026-06-29",
+"fin": "2026-11-30",
+"concluido": "",
+"avance": 10,
+"enlaces": [
+{
+"nombre": "Carpeta cotizaciones",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 18
+},
+{
+"id": "a19",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 4",
+"titulo": "Terracerías",
+"comentarios": "Actualmente en colocación de sub base (Prueba de plasticidad de laboratorio actualmente, mejoramiento de material de banco).\nSe reanuda 24 de jun ingreso de material.",
+"responsable": "Alejandro",
+"inicio": "2026-05-04",
+"fin": "2026-08-11",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Contar con un terreno apto para",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 19
+},
+{
+"id": "a20",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 4",
+"titulo": "Contar un predio 4 iluminado",
+"comentarios": "Pendiente terracería. Material en sitio.",
+"responsable": "RH Ingeniería",
+"inicio": "2026-08-19",
+"fin": "2026-08-31",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Cable iluminación Predio 3 y 4",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 20
+},
+{
+"id": "a21",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 4",
+"titulo": "Contar un circuito electrico independiente.",
+"comentarios": "Pendiente terracería.",
+"responsable": "RH Ingeniería",
+"inicio": "2026-08-19",
+"fin": "2026-08-31",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Resumen Costos RH Ingenieria",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 21
+},
+{
+"id": "a22",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 4",
+"titulo": "Contar con un sistema CCTV",
+"comentarios": "14 oct se recoge el equipo (cámaras restantes) en Base BEX.",
+"responsable": "ROSS CCTV",
+"inicio": "2026-08-24",
+"fin": "2026-11-04",
+"concluido": "",
+"avance": 60,
+"enlaces": [
+{
+"nombre": "CCTV",
+"url": ""
+},
+{
+"nombre": "Cotización firmada",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 22
+},
+{
+"id": "a23",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 4",
+"titulo": "Riego de predio completo.",
+"comentarios": "Se realizará el Riego.",
+"responsable": "ATICO",
+"inicio": "2026-08-17",
+"fin": "2026-08-24",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Comparativo de Riego",
+"url": ""
+},
+{
+"nombre": "Estado de cuenta ATICO",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 23
+},
+{
+"id": "a24",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 4",
+"titulo": "Tener Topes para alineación y protección de infraestructura.",
+"comentarios": "Comparativo realizado.",
+"responsable": "ATICO",
+"inicio": "2026-08-24",
+"fin": "2026-11-30",
+"concluido": "",
+"avance": 15,
+"enlaces": [
+{
+"nombre": "TOPES",
+"url": ""
+},
+{
+"nombre": "Carpeta Cotizaciones",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 24
+},
+{
+"id": "a25",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Predio 4",
+"titulo": "Creación de Pozo de absorción.",
+"comentarios": "Pendiente cotización o proyecto.",
+"responsable": "",
+"inicio": "2026-09-07",
+"fin": "",
+"concluido": "",
+"avance": 5,
+"enlaces": [],
+"tareas": [],
+"orden": 25
+},
+{
+"id": "a26",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Otros",
+"titulo": "Contar con salida de agua potable y drenaje.",
+"comentarios": "",
+"responsable": "Alejandro",
+"inicio": "",
+"fin": "2026-12-31",
+"concluido": "",
+"avance": 1,
+"enlaces": [],
+"tareas": [],
+"orden": 26
+},
+{
+"id": "a27",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Otros",
+"titulo": "Extensión de puente adicional.",
+"comentarios": "Concluido.",
+"responsable": "ATICO",
+"inicio": "",
+"fin": "2026-04-30",
+"concluido": "2026-05-19",
+"avance": 100,
+"enlaces": [],
+"tareas": [],
+"orden": 27
+},
+{
+"id": "a28",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Otros",
+"titulo": "Pendiente de terreno Predio 4.",
+"comentarios": "Pendiente de 1.5 al millar, hacia la zona en la que se propuso el pozo de absorción, al este del predio.",
+"responsable": "Alejandro",
+"inicio": "",
+"fin": "2026-06-30",
+"concluido": "",
+"avance": 100,
+"enlaces": [],
+"tareas": [],
+"orden": 28
+},
+{
+"id": "a29",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Otros",
+"titulo": "Revisión para Riego de sello en dren Predio 2.",
+"comentarios": "Material diferente utilizado para el  DREN, Concreto triturado vs Base.",
+"responsable": "",
+"inicio": "2026-09-01",
+"fin": "2026-10-31",
+"concluido": "",
+"avance": 50,
+"enlaces": [],
+"tareas": [],
+"orden": 29
+},
+{
+"id": "a30",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Otros",
+"titulo": "Gestión de permisos y notificaciones",
+"comentarios": "Lona colocada, aviso de colocación ya en Desarrollo Urbano.",
+"responsable": "Alejandro",
+"inicio": "2026-07-01",
+"fin": "2026-09-30",
+"concluido": "",
+"avance": 100,
+"enlaces": [],
+"tareas": [],
+"orden": 30
+},
+{
+"id": "a31",
+"tipo": "act",
+"cat": "c1",
+"seccion": "Otros",
+"titulo": "Anuencia vecinal",
+"comentarios": "Completar las firmas y ingresar tramite de anuencias vecinales.",
+"responsable": "",
+"inicio": "2026-09-23",
+"fin": "2026-10-07",
+"concluido": "",
+"avance": 100,
+"enlaces": [],
+"tareas": [],
+"orden": 31
+},
+{
+"id": "c2",
+"tipo": "cat",
+"nombre": "Base BEX",
+"periodo": "Cuarto Trimestre, 2026",
+"enlaces": [],
+"orden": 1
+},
+{
+"id": "a32",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Listado recorrido de infraestructura.",
+"comentarios": "Cambios de comentarios a: que fallas debemos encontrar.",
+"responsable": "Corassa",
+"inicio": "2026-07-07",
+"fin": "2026-08-07",
+"concluido": "",
+"avance": 90,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 32
+},
+{
+"id": "a33",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Diseño división de oficina de operaciones.",
+"comentarios": "Cotización realizada, pendiente funcionamiento de refrigeración.",
+"responsable": "Alejandro",
+"inicio": "2026-08-10",
+"fin": "2026-08-21",
+"concluido": "",
+"avance": 50,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 33
+},
+{
+"id": "a34",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Contar con un foodtruck instalado y funcionando.",
+"comentarios": "Proximo paso impermiabilización.",
+"responsable": "",
+"inicio": "2026-11-30",
+"fin": "2026-12-05",
+"concluido": "",
+"avance": 80,
+"enlaces": [
+{
+"nombre": "Pestaña Foodtruck",
+"url": ""
+},
+{
+"nombre": "Carpeta Food truck",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 34
+},
+{
+"id": "a35",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Nivelar las temperaturas de la oficina de Tráfico/Gerencia de operaciones.",
+"comentarios": "PENDIENTE: Consiguiendo rejillas.\nReparaciones.",
+"responsable": "",
+"inicio": "2026-07-25",
+"fin": "2026-08-21",
+"concluido": "",
+"avance": 75,
+"enlaces": [
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 35
+},
+{
+"id": "a36",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Reacomodo de personal en área monitoreo y trafico.",
+"comentarios": "Reacomodo en limpio para revisión.",
+"responsable": "",
+"inicio": "2026-07-06",
+"fin": "2026-07-27",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+},
+{
+"nombre": "Documento",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 36
+},
+{
+"id": "a37",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "División de bodega para Almacen de terceros.",
+"comentarios": "Pendiente cotización de distribución electrica.",
+"responsable": "",
+"inicio": "2026-07-01",
+"fin": "2026-08-01",
+"concluido": "",
+"avance": 25,
+"enlaces": [
+{
+"nombre": "Pestaña División de bodega",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 37
+},
+{
+"id": "a38",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Concluir el trámite de aumento de carga electrica ante la CFE.",
+"comentarios": "Se realizaron trabajos de instalación en área de Diesel, Modificación del acceso al medidor al frente de base BEX.",
+"responsable": "",
+"inicio": "2026-07-01",
+"fin": "2026-08-31",
+"concluido": "",
+"avance": 60,
+"enlaces": [],
+"tareas": [],
+"orden": 38
+},
+{
+"id": "a39",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Adaptación de campo de entrenamiento para K9.",
+"comentarios": "Revisar aspectos técnicos y necesidades con proveedores",
+"responsable": "",
+"inicio": "2026-08-13",
+"fin": "",
+"concluido": "",
+"avance": 5,
+"enlaces": [
+{
+"nombre": "Pestaña Adaptación de campo k9",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 39
+},
+{
+"id": "a40",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Restauración de terracería de patio y pozos de absorción.",
+"comentarios": "Definir cuales pozos son ideales, y tapar hoyos restantes.",
+"responsable": "",
+"inicio": "2026-10-12",
+"fin": "2026-10-24",
+"concluido": "",
+"avance": 50,
+"enlaces": [
+{
+"nombre": "Pozos de absorción",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 40
+},
+{
+"id": "a41",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Resolver estimación Alejandro",
+"comentarios": "Pendiente revisión de análisis de costos",
+"responsable": "",
+"inicio": "2026-10-12",
+"fin": "2026-10-21",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Revisión de costos",
+"url": ""
+},
+{
+"nombre": "Carpeta Estimación",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 41
+},
+{
+"id": "a42",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Instalaciones",
+"titulo": "Mantenimiento",
+"comentarios": "Reparación de piso capacitación y techo tráfico",
+"responsable": "",
+"inicio": "2026-11-23",
+"fin": "2026-12-12",
+"concluido": "",
+"avance": 20,
+"enlaces": [],
+"tareas": [],
+"orden": 42
+},
+{
+"id": "a43",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Proyectos",
+"titulo": "Documento: Condiciones físicas del Remolque",
+"comentarios": "Revisar estructura del documento.",
+"responsable": "",
+"inicio": "2026-08-07",
+"fin": "2026-10-24",
+"concluido": "",
+"avance": 25,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 43
+},
+{
+"id": "a44",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Proyectos",
+"titulo": "Contar con un documento donde se muestren la regiones para nivelar cargas y descargas.",
+"comentarios": "Actualizar información en API.",
+"responsable": "",
+"inicio": "2026-07-27",
+"fin": "2026-08-05",
+"concluido": "",
+"avance": 90,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 44
+},
+{
+"id": "a45",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Proyectos",
+"titulo": "Actualización CTPAT y OEA 2026",
+"comentarios": "Actualmente en actualización de procedimientos",
+"responsable": "",
+"inicio": "2026-09-21",
+"fin": "2026-11-06",
+"concluido": "",
+"avance": 100,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 45
+},
+{
+"id": "a46",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Proyectos",
+"titulo": "Protocolo atención incidente carretero (PAIC)",
+"comentarios": "Anteriormente Guías de atención a contingencias",
+"responsable": "",
+"inicio": "2026-08-17",
+"fin": "2026-10-24",
+"concluido": "",
+"avance": 95,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+},
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 46
+},
+{
+"id": "a47",
+"tipo": "act",
+"cat": "c2",
+"seccion": "Proyectos",
+"titulo": "Protocolos de Respuesta a Incidentes y Continuidad Operativa (PRICO)",
+"comentarios": "Anteriormente\nPSGI25 Planes de contingencia",
+"responsable": "",
+"inicio": "2026-08-17",
+"fin": "2026-10-24",
+"concluido": "",
+"avance": 95,
+"enlaces": [
+{
+"nombre": "Documento",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 47
+},
+{
+"id": "c3",
+"tipo": "cat",
+"nombre": "Base CUU",
+"periodo": "Tercer Trimestre, 2026",
+"enlaces": [],
+"orden": 2
+},
+{
+"id": "a48",
+"tipo": "act",
+"cat": "c3",
+"seccion": "Instalaciones",
+"titulo": "Actualizar perfil CUU.",
+"comentarios": "Revisión 31 de agosto de 2026.",
+"responsable": "Corassa",
+"inicio": "2026-08-29",
+"fin": "2026-09-04",
+"concluido": "",
+"avance": 1,
+"enlaces": [
+{
+"nombre": "Carpeta",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 48
+},
+{
+"id": "c4",
+"tipo": "cat",
+"nombre": "Base QRO",
+"periodo": "Tercer Trimestre, 2026",
+"enlaces": [],
+"orden": 3
+},
+{
+"id": "a49",
+"tipo": "act",
+"cat": "c4",
+"seccion": "Instalaciones",
+"titulo": "Contestar oportunamente para cerrar hallazgos de auditoría CRM.",
+"comentarios": "Revisión 3 de agosto de 2026.",
+"responsable": "Corassa",
+"inicio": "2026-07-31",
+"fin": "2026-08-05",
+"concluido": "",
+"avance": 10,
+"enlaces": [
+{
+"nombre": "Word",
+"url": ""
+}
+],
+"tareas": [],
+"orden": 49
+}
+]
+}
