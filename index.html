@@ -466,7 +466,7 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
     <div class="f w"><input id="nDue" type="date"><label for="nDue">Fecha límite (opcional)</label></div>
     <div class="f"><input id="nFrom" type="date"><label for="nFrom">Puedo empezar desde (opcional)</label></div>
     <div class="f"><input id="nFromH" type="time" step="1800"><label for="nFromH">A partir de las (opcional)</label></div>
-    <div class="f w"><select id="nAct"></select><label for="nAct">Actividad de proyecto (opcional)</label></div>
+    <div class="f w"><select id="nAct"></select><label for="nAct">Proyecto (opcional)</label></div>
   </div>
   <label class="toggle"><input type="checkbox" id="nFx"> Tiene horario fijo (junta, cita)</label>
   <div class="fields fxf" id="nFxF">
@@ -501,7 +501,7 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
     <div class="f"><select id="eV"></select><label for="eV">Avance</label></div>
     <div class="f"><input id="eA" type="date"><label for="eA">Solicitada el</label></div>
     <div class="f"><input id="eW" maxlength="80"><label for="eW">Solicitada por</label></div>
-    <div class="f w"><select id="eAct"></select><label for="eAct">Actividad de proyecto</label></div>
+    <div class="f w"><select id="eAct"></select><label for="eAct">Proyecto</label></div>
     <div class="f w"><textarea id="eN" maxlength="1500" rows="3"></textarea><label for="eN">Notas</label></div>
   </div>
   <div class="esec"><div class="eh">Horario</div><div id="eSched"></div></div>
@@ -966,7 +966,7 @@ function row(t){
     el("td",null,[links]),el("td",null,[pics]),el("td",null,[pen])]);
   return tr;
 }
-const actLabel=t=>{const a=actOfTask(t.id);if(!a)return "";const c=itemById(a.cat);return (c?c.nombre+" · ":"")+a.titulo};
+const actLabel=t=>{const a=actOfTask(t.id);if(!a)return "";const c=itemById(a.cat),n=c?c.nombre:"";return a.titulo===t.titulo?n:n+" · "+a.titulo};
 const plinkOf=t=>{const s=actLabel(t);return s?el("div",{cls:"plink",title:s},[projIcon(),el("span",{text:s,style:"overflow:hidden;text-overflow:ellipsis"})]):null};
 function hostOf(u){try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return "Enlace"}}
 function svg(d){const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("width","18");s.setAttribute("height","18");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","currentColor");const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);s.append(p);return s}
@@ -988,14 +988,31 @@ const find=id=>tasks.find(x=>x.id===id);
 
 // Nueva tarea
 $("nFx").addEventListener("change",()=>{$("nFxF").classList.toggle("on",$("nFx").checked);if($("nFx").checked&&!$("nFd").value){$("nFd").value=today();$("nFs").value="";$("nFe").value=""}});
-function actOptions(sel,cur){
+function projOptions(sel,cur){
   sel.textContent="";sel.append(el("option",{value:"",text:"Sin proyecto"}));
-  cats().forEach(c=>{const L=actsOf(c.id).filter(a=>stOf(a)!=="ok"||a.id===cur);if(L.length)sel.append(el("optgroup",{label:c.nombre},L.map(a=>el("option",{value:a.id,text:(a.seccion&&a.seccion!=="General"?a.seccion+" · ":"")+a.titulo}))))});
-  sel.value=cur||"";
+  cats().forEach(c=>sel.append(el("option",{value:c.id,text:c.nombre})));sel.value=cur||"";
 }
+// Una tarea ligada a un proyecto se vuelve una actividad de ese proyecto
+function actFromTask(t,cid){
+  return {id:uid(),tipo:"act",cat:cid,seccion:"General",titulo:t.titulo,comentarios:"",responsable:t.quien||"",inicio:t.desde||t.fechaSolicitud||today(),fin:t.fechaLimite||"",
+    concluido:"",avance:+t.avance||0,auto:true,enlaces:(t.enlaces||[]).slice(),tareas:[t.id],origen:"agenda",orden:Date.now()};
+}
+async function setTaskProject(t,cid){
+  const a=actOfTask(t.id);
+  if((a?a.cat:"")===cid)return;
+  if(a){
+    const solo=(a.tareas||[]).length<=1;
+    if(!cid){if(solo&&a.origen==="agenda")await pstore.remove([a.id]);else await linkTask(t.id,null);return}
+    if(solo){await pstore.saveMany([Object.assign({},a,{cat:cid,seccion:"General"})]);return}
+    await linkTask(t.id,null);
+  }
+  if(cid)await pstore.saveMany([actFromTask(t,cid)]);
+}
+let newForAct=null;
 function openNew(pre){
   pre=pre||{};$("nTitle").value=pre.titulo||"";$("nDue").value="";$("nFrom").value="";$("nFromH").value="";$("nFx").checked=false;$("nFxF").classList.remove("on");$("nFd").value="";
-  actOptions($("nAct"),pre.act||"");$("nAct").parentElement.hidden=!cats().length;$("dlgNew").showModal();$("nTitle").focus();
+  newForAct=pre.act||null;const pa=newForAct?itemById(newForAct):null;
+  projOptions($("nAct"),pa?pa.cat:"");$("nAct").disabled=!!pa;$("nAct").parentElement.hidden=!cats().length;$("dlgNew").showModal();$("nTitle").focus();
 }
 $("fab").addEventListener("click",()=>{if(mode==="proy")openAct(null);else openNew()});
 async function estimate(t){
@@ -1014,8 +1031,10 @@ $("fNew").addEventListener("submit",async e=>{
     if(!$("nFd").value||!$("nFs").value||!$("nFe").value||fe<=fs){snack("Indica día, inicio y fin (el fin después del inicio)");b.disabled=false;b.textContent="Guardar";return}
     t.fijo={d:$("nFd").value,s:fs,e:fe};t.horas=Math.round((fe-fs)/60*100)/100;
   }
-  const actSel=$("nAct").value;
-  try{await ready;if(!t.fijo)t.horas=await estimate(t);await store.add(t);if(actSel)await linkTask(t.id,actSel);$("dlgNew").close();snack(actSel?"Tarea guardada y ligada a la actividad":"Tarea guardada y acomodada en tu horario")}
+  const projSelN=$("nAct").value,forAct=newForAct;
+  try{await ready;if(!t.fijo)t.horas=await estimate(t);await store.add(t);
+    if(forAct)await linkTask(t.id,forAct);else if(projSelN)await pstore.saveMany([actFromTask(t,projSelN)]);
+    $("dlgNew").close();snack(forAct?"Tarea guardada y ligada a la actividad":projSelN?"Tarea guardada y agregada al proyecto":"Tarea guardada y acomodada en tu horario")}
   catch(err){snack("No se pudo guardar la tarea. Intenta de nuevo.")}
   b.disabled=false;b.textContent="Guardar";
 });
@@ -1038,7 +1057,7 @@ function openEdit(id){
   $("eF").value=t.desde||"";$("eFH").value=t.desde&&t.desdeHora!=null&&t.desdeHora!==""?hhmm(+t.desdeHora):"";
   $("eH").value=hoursOf(t);$("eH").disabled=!!i.fijo;$("eV").value=String(Math.round((+t.avance||0)/10)*10);
   $("eA").value=t.fechaSolicitud||"";$("eW").value=t.quien||"";$("eN").value=t.detalles||"";
-  const ca=actOfTask(id);actOptions($("eAct"),ca?ca.id:"");$("eAct").parentElement.hidden=!cats().length;
+  const ca=actOfTask(id);projOptions($("eAct"),ca?ca.cat:"");$("eAct").parentElement.hidden=!cats().length;
   fillEditExtras();$("dlgEdit").showModal();fit($("eT"));fit($("eN"));$("eHead").focus();$("dlgEdit").scrollTop=0;
 }
 $("eT").addEventListener("input",()=>fit($("eT")));$("eN").addEventListener("input",()=>fit($("eN")));
@@ -1054,8 +1073,11 @@ $("fEdit").addEventListener("submit",async e=>{
   if($("eA").value&&$("eA").value!==t.fechaSolicitud)p.fechaSolicitud=$("eA").value;
   if($("eW").value.trim()!==(t.quien||""))p.quien=$("eW").value.trim();
   if($("eN").value.trim()!==(t.detalles||""))p.detalles=$("eN").value.trim();
-  const ca=actOfTask(t.id),na=$("eAct").value,relink=na!==(ca?ca.id:"");
-  $("dlgEdit").close();if(Object.keys(p).length)await save(t.id,p);if(relink)await linkTask(t.id,na||null);if(Object.keys(p).length||relink)snack("Cambios guardados")
+  const ca=actOfTask(t.id),np=$("eAct").value,mov=np!==(ca?ca.cat:"");
+  $("dlgEdit").close();if(Object.keys(p).length)await save(t.id,p);
+  if(mov)await setTaskProject(t,np);
+  else if(ca&&ca.origen==="agenda"&&(ca.tareas||[]).length===1&&(p.titulo||"fechaLimite" in p))await pstore.saveMany([Object.assign({},ca,{titulo:t.titulo,fin:t.fechaLimite||""})]);
+  if(Object.keys(p).length||mov)snack(mov?(np?"Tarea agregada al proyecto "+((itemById(np)||{}).nombre||""):"Tarea quitada del proyecto"):"Cambios guardados")
 });
 $("eDel").addEventListener("click",async()=>{const t=find(editFor);$("dlgEdit").close();if(!t)return;await store.remove(t.id);snack("Tarea eliminada",()=>store.restore(t))});
 
