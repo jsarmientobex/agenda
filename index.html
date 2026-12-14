@@ -330,6 +330,26 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
 .psh{display:flex;align-items:center;gap:8px;padding:8px 10px 4px 22px}
 .psh h2{flex:1;margin:0;font-size:16px;font-weight:500}
 .gpm{display:none}
+.ptbl{overflow-x:auto;border-top:1px solid var(--line)}
+table.pt{min-width:1040px}
+table.pt th{position:static;padding:10px 10px;font-size:12.5px}
+table.pt th.pc1,table.pt td.pc1{position:sticky;left:0;z-index:2;background:var(--surface);min-width:300px;max-width:340px;border-right:1px solid var(--line);padding-left:22px}
+table.pt td{padding:6px 8px}
+table.pt .pcm{min-width:240px;max-width:340px}
+.pcom{font-size:13px;color:var(--sub);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+tr.prow{cursor:pointer}
+tr.prow:hover td{background:var(--rowhover)}
+tr.prow:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+tr.prow.s-ok .tt2{color:var(--sub)}
+tr.psec td{background:var(--surface);padding-top:14px;padding-bottom:6px}
+.psh2{display:flex;align-items:center;gap:8px}
+.psh2 b{font-size:12.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.psh2 span{font-size:12px;color:var(--sub);white-space:nowrap}
+.psh2 .gadd{flex:none}
+table.pt .links{min-width:170px;padding:2px 0}
+.stc{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;font-size:12px;font-weight:600;white-space:nowrap;border:1.5px solid var(--outline);color:var(--sub)}
+.stc.s-prog{border-color:var(--bexline);background:var(--bexsoft);color:var(--ink)}
+.stc.s-ok{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
 .wnav{display:flex;align-items:center;gap:4px;padding:8px 14px 8px 22px;border-top:1px solid var(--line)}
 .wnav .wl{flex:1;min-width:0}
 .wnav b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -438,7 +458,8 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
   .pcard,.psum{border-radius:20px;margin-bottom:14px}.phd{padding:14px 8px 8px 14px;gap:10px}.phd .ttl{min-width:calc(100% - 80px)}.phd h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pact{width:100%;justify-content:flex-end;margin-top:-4px}.pact .icon{width:40px;height:40px}
   .gin{--lw:150px;--ww:calc((100vw - 24px - 150px) / 7)}.gl{padding:8px 6px 8px 12px}.gtt{font-size:12.5px;-webkit-line-clamp:3}.gm{font-size:11px;gap:2px 6px}
-  .gm .tag{font-size:10px;padding:1px 5px}.ghead .gt span.d{font-size:11px}.glab{font-size:11px;padding:0 4px}.wnav{padding:8px 8px 8px 12px}.wnav b{font-size:14px}.gsec .gl span{display:none}
+  .gm .tag{font-size:10px;padding:1px 5px}.ghead .gt span.d{font-size:11px}.glab{font-size:11px;padding:0 4px}.wnav{padding:8px 8px 8px 12px}.wnav b{font-size:14px}
+  table.pt{min-width:880px}table.pt th.pc1,table.pt td.pc1{min-width:170px;max-width:190px;padding-left:12px}table.pt .pcm{min-width:200px}.psh2 span{display:none}.gsec .gl span{display:none}
   #pChips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px}#pChips::-webkit-scrollbar{display:none}
   .gfbox .gin{--lw:190px;--ww:46px}.gfh{padding-left:16px}.phd h2{font-size:17px}.plinks{padding:0 14px 12px}
   
@@ -463,6 +484,8 @@ button.psr b::after{content:"›";margin-left:8px;color:var(--icon);font-size:18
   .pcard{break-inside:auto;margin-bottom:12px}
   .phd{padding:10px 14px 6px;break-after:avoid}.phd h2{font-size:15px}.ring{width:44px;height:44px}.ring::before{width:34px;height:34px}.ring b{font-size:11px}
   .plinks{padding:0 14px 8px}
+  .ptbl{overflow:visible}table.pt{min-width:0;font-size:10.5px}table.pt th.pc1,table.pt td.pc1{position:static;min-width:200px;padding-left:12px}
+  table.pt .pcm{min-width:180px}.pcom{-webkit-line-clamp:4;font-size:10px}tr.prow,tr.psec{break-inside:avoid}.stc{height:20px;font-size:10px;padding:0 7px}.lk{height:22px;font-size:10px}
   .gantt{overflow:visible}.gin{min-width:0!important;--lw:250px}.pact,.psh .icon{display:none!important}
   .wnav .icon,.wnav .btn{display:none!important}.wnav{padding:6px 14px}.gl{position:static;padding:4px 8px 4px 14px}
   .gt{min-height:38px}.ga,.gsec{break-inside:avoid}.gtt{font-size:11px}.gm{font-size:10px}
@@ -1283,8 +1306,8 @@ function pct(a){
   if(autoOn(a)){const L=linkedTasks(a);return Math.round(L.reduce((m,t)=>m+(t.estado==="hecho"?100:Math.min(100,+t.avance||0)),0)/L.length)}
   return Math.max(0,Math.min(100,Math.round(+a.avance||0)));
 }
-const ST={ok:"Terminada",late:"Atrasada",prog:"En proceso",todo:"Por iniciar"};
-function stOf(a){const p=pct(a),T=today();if(p>=100)return "ok";if(a.fin&&a.fin<T)return "late";if(p<=0)return "todo";return "prog"}
+const ST={ok:"Terminado",prog:"En proceso",todo:"Sin comenzar"};
+function stOf(a){const p=pct(a);return p>=100?"ok":p<=0?"todo":"prog"}
 const avg=L=>L.length?Math.round(L.reduce((m,a)=>m+pct(a),0)/L.length):0;
 const shortD=s=>s?parse(s).toLocaleDateString("es-MX",{day:"numeric",month:"short"}).replace(".",""):"";
 
@@ -1418,16 +1441,16 @@ function renderProj(){
   const vis=projSel==="todos"?C:C.filter(c=>c.id===projSel),all=vis.flatMap(c=>actsOf(c.id));
   // Resumen por proyecto
   if(projSel==="todos"&&C.length>1){
-    body.append(el("div",{cls:"psum"},[el("div",{cls:"psh"},[el("h2",{text:"Resumen de proyectos"}),el("button",{type:"button",cls:"icon","aria-label":"Exportar resumen en PDF",title:"Exportar PDF",onclick:exportPdf},[pdfIcon()])]),el("div",{cls:"psr h"},[el("span",{text:"Proyecto"}),el("span",{text:"Avance"}),el("span",{cls:"num hm",text:"Actividades"}),el("span",{cls:"num hm",text:"Terminadas"}),el("span",{cls:"num",text:"Atrasadas"})]),
+    body.append(el("div",{cls:"psum"},[el("div",{cls:"psh"},[el("h2",{text:"Resumen de proyectos"}),el("button",{type:"button",cls:"icon","aria-label":"Exportar resumen en PDF",title:"Exportar PDF",onclick:exportPdf},[pdfIcon()])]),el("div",{cls:"psr h"},[el("span",{text:"Proyecto"}),el("span",{text:"Avance"}),el("span",{cls:"num hm",text:"Actividades"}),el("span",{cls:"num hm",text:"Terminadas"}),el("span",{cls:"num",text:"En proceso"})]),
       ...C.map(c=>{const L=actsOf(c.id),p=avg(L);return el("button",{type:"button",cls:"psr",onclick:()=>goProj(c.id)},[el("b",{text:c.nombre}),
         el("span",{cls:"bw"},[el("span",{cls:"pb"},[el("i",{style:"width:"+p+"%"})]),el("span",{cls:"num",style:"width:38px",text:p+"%"})]),
-        el("span",{cls:"num hm",text:String(L.length)}),el("span",{cls:"num hm",text:String(L.filter(a=>stOf(a)==="ok").length)}),el("span",{cls:"num",text:String(L.filter(a=>stOf(a)==="late").length)})])})]));
+        el("span",{cls:"num hm",text:String(L.length)}),el("span",{cls:"num hm",text:String(L.filter(a=>stOf(a)==="ok").length)}),el("span",{cls:"num",text:String(L.filter(a=>stOf(a)==="prog").length)})])})]));
   }
   // Gantt por proyecto
   const shown=a=>projFil==="todas"||stOf(a)===projFil;
   const resumen=projSel==="todos"&&C.length>1;
-  if(resumen)body.append(el("p",{cls:"hint",style:"text-align:center;margin:0 0 20px",text:"Toca un proyecto para ver su diagrama de Gantt."}));
-  else vis.forEach(c=>{const A=actsOf(c.id).filter(shown);body.append(projCard(c,A,weekGeom()))});
+  if(resumen)body.append(el("p",{cls:"hint",style:"text-align:center;margin:0 0 20px",text:"Toca un proyecto para ver sus actividades."}));
+  else vis.forEach(c=>body.append(projCard(c,actsOf(c.id).filter(shown))));
   if(pAnim&&!RM.matches){
     body.querySelectorAll(".gbar").forEach((b,k)=>anim(b,[{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:600,delay:Math.min(k,30)*18,easing:EASE,fill:"backwards"}));
     body.querySelectorAll(".psum,.pcard").forEach((b,k)=>anim(b,[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:380,delay:k*40,easing:EASE_OUT,fill:"backwards"}));
@@ -1440,7 +1463,7 @@ function projCard(c,acts,G){
   const card=el("article",{cls:"pcard"});
   card.append(el("div",{cls:"phd"},[
     el("div",{cls:"ring",style:"--p:"+p},[el("b",{text:p+"%"})]),
-    el("div",{cls:"ttl"},[el("h2",{text:c.nombre}),el("div",{cls:"sub",text:[c.periodo,nLate?nLate+(nLate===1?" atrasada":" atrasadas"):""].filter(Boolean).join(" · ")}),
+    el("div",{cls:"ttl"},[el("h2",{text:c.nombre}),c.periodo?el("div",{cls:"sub",text:c.periodo}):null,
       el("div",{cls:"okp",title:"Actividades terminadas"},[checkIcon(),el("span",null,[el("b",{text:String(nOk)})," de "+L.length+" terminadas"]),el("span",{cls:"pb"},[el("i",{style:"width:"+(L.length?Math.round(nOk/L.length*100):0)+"%"})])])]),
     el("div",{cls:"pact"},[
       el("button",{type:"button",cls:"icon","aria-label":"Exportar "+c.nombre+" en PDF",title:"Exportar PDF",onclick:exportPdf},[pdfIcon()]),
@@ -1449,15 +1472,35 @@ function projCard(c,acts,G){
   const ln=(c.enlaces||[]).map(l=>linkA(l)||el("button",{type:"button",cls:"lk ph",title:"Sin enlace todavía: clic para pegarlo",onclick:()=>openCat(c.id)},[folderIcon(),el("span",{text:l.nombre})]));
   if(ln.length)card.append(el("div",{cls:"plinks"},ln));
   if(!acts.length){card.append(el("div",{cls:"empty",style:"padding:22px;border-top:1px solid var(--line)"},["Sin actividades. Agrega la primera con el botón +."]));return card}
-  const W=acts.filter(inWeek),cur=gWeek===monOf(today()),su=addDays(gWeek,6);
-  const rangoTxt=parse(gWeek).getMonth()===parse(su).getMonth()?parse(gWeek).getDate()+" al "+parse(su).toLocaleDateString("es-MX",{day:"numeric",month:"long"}):shortD(gWeek)+" al "+shortD(su);
-  card.append(el("div",{cls:"wnav"},[
-    el("button",{type:"button",cls:"icon","aria-label":"Semana anterior",title:"Semana anterior",onclick:()=>setWeek(addDays(gWeek,-7))},[svg("M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z")]),
-    el("div",{cls:"wl"},[el("b",{text:(cur?"Esta semana · ":"Semana del ")+rangoTxt}),el("span",{text:W.length?W.length+(W.length===1?" actividad":" actividades")+" en la semana":"Sin pendientes en esta semana"})]),
-    cur?null:el("button",{type:"button",cls:"btn tonal",onclick:()=>setWeek(monOf(today()))},["Hoy"]),
-    el("button",{type:"button",cls:"icon","aria-label":"Semana siguiente",title:"Semana siguiente",onclick:()=>setWeek(addDays(gWeek,7))},[svg("M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z")])]));
-  if(W.length)card.append(ganttEl(c,W,G));
+  card.append(tableEl(c,acts));
   return card;
+}
+// Cuadro del proyecto: misma estructura del Excel original
+function tableEl(c,acts){
+  const L=actsOf(c.id),T=today();
+  const head=el("tr",null,[["pc1","Actividad"],["pcm","Comentarios"],["","Inicio"],["","Fin"],["","Progreso"],["","Enlaces"],["","Estatus"]].map(([k,n])=>el("th",{cls:k||null},[el("span",{text:n})])));
+  const body=el("tbody");
+  const secs=[];acts.forEach(a=>{const s=a.seccion||"General";if(!secs.includes(s))secs.push(s)});
+  const multi=secs.length>1||(secs[0]&&secs[0]!=="General");
+  secs.forEach(s=>{
+    const SA=acts.filter(a=>(a.seccion||"General")===s),all=L.filter(a=>(a.seccion||"General")===s);
+    if(multi)body.append(el("tr",{cls:"psec"},[el("td",{cls:"pc1"},[el("div",{cls:"psh2"},[el("b",{text:s}),el("span",{text:avg(all)+"% · "+all.length}),
+      el("button",{type:"button",cls:"gadd","aria-label":"Nueva actividad en "+s,title:"Nueva actividad en "+s,onclick:()=>openAct(null,{cat:c.id,seccion:s})},[plusIcon()])])]),el("td",{colspan:"6"})]));
+    SA.forEach(a=>{
+      const p=pct(a),st=stOf(a),links=(a.enlaces||[]);
+      const lk=el("div",{cls:"links"},links.slice(0,3).map(l=>{const u=safeUrl(l.url);return u?el("a",{cls:"lk",href:u,target:"_blank",rel:"noopener noreferrer",title:(l.nombre||guessName(u))+" · "+u,onclick:e=>e.stopPropagation()},[kindIcon(u),el("span",{text:l.nombre||guessName(u)})]):el("span",{cls:"lk ph",title:"Sin enlace: abre la actividad para pegarlo"},[linkIcon(),el("span",{text:l.nombre||"Enlace"})])}));
+      if(links.length>3)lk.append(el("span",{cls:"more",text:"+"+(links.length-3)}));if(!links.length)lk.append(el("span",{cls:"more",text:"—"}));
+      body.append(el("tr",{cls:"prow s-"+st,tabindex:"0","aria-label":a.titulo+", "+ST[st]+", "+p+"%",onclick:e=>{if(e.target.closest("a"))return;openAct(a.id)},onkeydown:e=>{if(e.key==="Enter"&&e.target===e.currentTarget)openAct(a.id)}},[
+        el("td",{cls:"pc1"},[el("div",{cls:"tt2",text:a.titulo,title:a.titulo}),a.responsable?el("div",{cls:"note1",text:a.responsable}):null]),
+        el("td",{cls:"pcm"},[el("div",{cls:"pcom",text:a.comentarios||"—",title:a.comentarios||""})]),
+        el("td",null,[el("span",{cls:"cv",text:a.inicio?nice(a.inicio):"—"})]),
+        el("td",null,[el("span",{cls:"cv"+(a.fin&&a.fin<T&&st!=="ok"?" late":""),text:a.fin?nice(a.fin):"—",title:a.fin&&a.fin<T&&st!=="ok"?"Ya pasó la fecha de fin":null})]),
+        el("td",null,[el("div",{cls:"prog"},[el("span",{cls:"cv num",text:p+"%"}),el("span",{cls:"pb"},[el("i",{style:"width:"+p+"%"})])])]),
+        el("td",null,[lk]),
+        el("td",null,[el("span",{cls:"stc s-"+st,text:ST[st]})])]));
+    });
+  });
+  return el("div",{cls:"ptbl"},[el("table",{cls:"pt"},[el("thead",null,[head]),body])]);
 }
 function ganttEl(c,acts,G){
   const L=actsOf(c.id),gin=el("div",{cls:"gin"+(G.week?" wk":""),style:"--nw:"+G.nw}),grid=el("div",{cls:"ggrid"}),head=el("div",{cls:"gt"});
